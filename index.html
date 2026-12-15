@@ -14,7 +14,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hoppaku</title>
-<meta name="claude:search" content="Home box is a puzzle and two-player game played on a completed Sudoku grid whose tiles are coloured by the box they belong to, on a 4x4, 6x6 or 9x9 board. You trade two numbers on a closed set of tiles, or rearrange a band of rows or a stack of columns, to make every box a single colour or to complete one-colour rows, columns and blocks against an opponent, with stars and a banner when something is completed. It looks like a dark board of coloured trays and plays a bit like a Rubik's cube crossed with a sliding-tile puzzle.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="Hoppaku is a puzzle and two-player game played on a completed Sudoku grid whose tiles are coloured frogs on lily pads, on a 4x4, 6x6 or 9x9 board. You tap two numbers to trade them and every frog that must hop to keep the grid a valid Sudoku hops too, the aim being to make every box (pond) a single colour, or to race an opponent to complete one-colour rows, columns and blocks, with stars and a banner when something is completed. It has daily puzzles, correspondence duels and challenge links, and plays a bit like a Rubik's cube crossed with a sliding-tile puzzle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -96,7 +99,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
 <header>
   <h1>Hoppaku</h1>
   <div class="stats" id="stats"></div>
-  <button id="puz-btn" aria-label="Daily puzzles" aria-expanded="false"><span aria-hidden="true">&#128046;</span> Daily</button>
+  <button id="puz-btn" aria-label="Daily puzzles" aria-expanded="false"><span aria-hidden="true">&#128056;</span> Daily</button>
   <button id="menu-btn" aria-label="Menu" aria-expanded="false">&#9776;</button>
 </header>
 
@@ -1005,7 +1008,7 @@ if(typeof document==='undefined'){ // self-test under node
       else if(side(D)!==D.me)msg='<strong>Turn complete.</strong> Press <strong>Send move</strong> to copy a link for your opponent, then send it in your chat. You can Undo until you send.';}
     document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'));
     if(tut){const g=tutGuide();if(g){
-        if(g.done)msg=g.msg+'<div class="tutend"><button class="btn" id="tut-play">Shuffle &amp; play</button><button class="btn" id="tut-easy">Today’s Easy puzzle</button></div><div class="tutnote">More daily puzzles are under <strong>\u{1F42E} Daily</strong>; board size, duels and other settings are in the menu (&#9776;).</div>';
+        if(g.done)msg=g.msg+'<div class="tutend"><button class="btn" id="tut-play">Shuffle &amp; play</button><button class="btn" id="tut-easy">Today’s Easy puzzle</button></div><div class="tutnote">More daily puzzles are under <strong>\u{1F438} Daily</strong>; board size, duels and other settings are in the menu (&#9776;).</div>';
         else msg=g.msg+' <button class="tutskip" id="tut-skip">Skip tutorial</button>';
         if(g.el)g.el.classList.add('glow')}}
     $('hint').innerHTML=msg;drawLinks();
