@@ -159,6 +159,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
   <button class="btn" id="back" hidden>&#9664; Back</button>
   <button class="btn" id="fwd" hidden>Forward &#9654;</button>
   <button class="btn" id="newduel" hidden>New duel</button>
+  <button class="btn primary" id="send" hidden>Send move</button>
 </div>
 <div id="rules" hidden>
  <div class="sheet" role="dialog" aria-label="Rules">
@@ -215,6 +216,17 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
     <button id="play-rc">Rows v columns</button>
   </div>
 </div>
+<div class="row" id="linkrow">
+  <span class="label">Play a friend by link (no account, no server)</span>
+  <div class="seg" role="group" aria-label="Play by link">
+    <button id="friend-duel">Duel a friend</button>
+    <button id="friend-chal">Challenge a friend</button>
+  </div>
+</div>
+<div class="row" id="ongoingrow" hidden>
+  <span class="label">Games in progress</span>
+  <div id="ongoing" style="width:100%;display:flex;flex-direction:column;gap:6px"></div>
+</div>
 
 <div class="row" id="scrrow">
   <span class="label" id="scrlabel">Scramble with this many trades</span>
@@ -245,6 +257,13 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
   <div class="seg" role="group" aria-labelledby="cblabel">
     <button id="cb-off">Off</button>
     <button id="cb-on">On</button>
+  </div>
+</div>
+<div class="row">
+  <span class="label" id="statslabel">Anonymous stats (no cookies, no IDs)</span>
+  <div class="seg" role="group" aria-labelledby="statslabel">
+    <button id="stat-off">Off</button>
+    <button id="stat-on">On</button>
   </div>
 </div>
 <div class="row">
@@ -429,7 +448,10 @@ function rescramble(S,n){
   do{S.path=[];S.retrace=false;S.c=solvedColours();scramble(S,n)}while(isSolved(S));
   return S;
 }
-function fresh(n,size,moveset){setSize(size);return rescramble({g:makeGrid(),c:[],moves:0,hist:[],mode:'row',n,size,moveset:moveset||'all'},n)}
+function fresh(n,size,moveset,seed){setSize(size);
+  const build=()=>rescramble({g:makeGrid(),c:[],moves:0,hist:[],mode:'row',n,size,moveset:moveset||'all'},n);
+  const S=seed!=null?withSeed('hoppaku-solo|'+seed,build):build();
+  if(seed!=null)S.seed=seed;return S}
 function soloTrade(S,m){
   const top=S.path[S.path.length-1],T=after(S,m);
   if(top&&top.before===stateKey(T))S.path.pop();else S.path.push({map:m.map,before:stateKey(S)});
@@ -469,12 +491,18 @@ const scores=e=>e.blocks||e.lines[0]||e.lines[1];
 function repeats(S,m){return S.duel.seen.includes(stateKey(after(S,m)))}
 // a start must not leave anything that one move can complete, or the next mover is handed points
 function scoreInOne(S){return allMoves(S,8).some(m=>scores(duelEffect(S,m)))}
-function duelShuffle(S){const K=KIND[S.duel.kind];let tries=0;
-  do{S.c=solvedColours();scramble(S,K.depth[N])}while(fullSets(S).boxes.length===N||(K.strict&&++tries<300&&scoreInOne(S)));
-  S.duel.base=[K.f[0](S),K.f[1](S)];S.duel.seen=[stateKey(S)]}
-function freshDuel(size,kind,moveset){
-  setSize(size);const S={g:makeGrid(),c:[],moves:0,hist:[],mode:'row',n:5,size,moveset:moveset||'all'};
-  S.duel={kind,turn:0,total:KIND[kind].total,base:[0,0],pts:[0,0],score:[0,0],note:'',hist:[],fut:[],seen:[]};duelShuffle(S);return S;
+function duelShuffle(S){const K=KIND[S.duel.kind],D=S.duel;
+  const run=()=>{let tries=0;do{S.c=solvedColours();scramble(S,K.depth[N])}while(fullSets(S).boxes.length===N||(K.strict&&++tries<300&&scoreInOne(S)))};
+  if(D.seed!=null){withSeed('hoppaku-duel|'+D.seed+'|'+(D.shuffleIndex||0),run);D.shuffleIndex=(D.shuffleIndex||0)+1}
+  else run();
+  D.base=[K.f[0](S),K.f[1](S)];D.seen=[stateKey(S)]}
+function freshDuel(size,kind,moveset,seed){
+  setSize(size);
+  const g=seed!=null?withSeed('hoppaku-duel|'+seed+'|grid',makeGrid):makeGrid();
+  const S={g,c:[],moves:0,hist:[],mode:'row',n:5,size,moveset:moveset||'all'};
+  S.duel={kind,size,turn:0,total:KIND[kind].total,base:[0,0],pts:[0,0],score:[0,0],note:'',hist:[],fut:[],seen:[],
+    seed:seed!=null?seed:null,shuffleIndex:0,codes:[],link:false,me:0,sent:0};
+  duelShuffle(S);return S;
 }
 // progress: partial credit since the start (the whole score in boxes v lines; a read-out and tie-break in rows v columns)
 function duelScores(S){const D=S.duel,K=KIND[D.kind];return [0,1].map(p=>D.pts[p]+K.f[p](S)-D.base[p])}
@@ -759,12 +787,62 @@ const TIERS={easy:{name:'Easy',par:[2],walk:2},medium:{name:'Medium',par:[4],wal
 function todayKey(d){d=d||new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function hash32(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// run fn with Math.random replaced by a PRNG seeded from a string key, then restore it
+function withSeed(key,fn){const saved=Math.random;Math.random=mulberry(hash32(String(key)));try{return fn()}finally{Math.random=saved}}
 function dailyState(tier,key){
   const T=TIERS[tier],rnd=mulberry(hash32('hoppaku|'+key+'|'+tier)),saved=Math.random;Math.random=rnd;let S;
   try{for(let k=0;k<500;k++){S=fresh(T.walk,4,'all');for(let w=0;w<(tier==='hard'?20:0);w++){const ms=allMoves(S,16);applyMap(S,ms[Math.floor(Math.random()*ms.length)].map)}
       if(T.par.includes(dist4(S)))break}}
   finally{Math.random=saved}
   S.moves=0;S.hist=[];S.fut=[];S.path=[];S.retrace=false;S.daily={tier,key,par:dist4(S)};return S}
+// ---- shareable links (correspondence duels, challenges) + anonymous stats (handoffs 20, 21)
+function newSeed(){return (Math.floor(Math.random()*2.821e12)+1).toString(36).slice(0,8)}
+const B64U='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function putVarint(n){let s='';n=n>>>0;do{let d=n&31;n>>>=5;if(n>0)d|=32;s+=B64U[d]}while(n>0);return s}
+function getVarint(str,pos){let n=0,sh=0,i=pos;for(;;){if(i>=str.length)throw 'short';const d=B64U.indexOf(str[i++]);if(d<0)throw 'char';n|=(d&31)<<sh;sh+=5;if(!(d&32))break}return [n>>>0,i]}
+const MS_ENC={pair:'p',all:'a'},MS_DEC={p:'pair',a:'all'};
+// canonical, state-only ordering of the legal duel moves (<=8 tiles) at S; index in this list encodes a move
+function duelCanon(S){return allMoves(S,8).map(m=>[mapKey(m.map),m]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(x=>x[1])}
+function moveCode(S,m){if(!m)return 0;const k=mapKey(m.map),L=duelCanon(S);const i=L.findIndex(x=>mapKey(x.map)===k);return i<0?-1:i+1}
+function codeMove(S,code){if(code===0)return null;const m=duelCanon(S)[code-1];if(!m)throw 'range';return m}
+// replay the first `upto` recorded codes into S through the real rules; throws on anything illegal
+function duelReplay(S,codes,upto){const D=S.duel;
+  for(let i=0;i<upto;i++){const code=codes[i];let m=null;if(code!==0){m=codeMove(S,code);if(repeats(S,m))throw 'repeat'}
+    duelAdvance(S,m,false);D.codes.push(code)}
+  return S}
+function encodeDuel(D){const head=['1',D.kind,String(D.size),MS_ENC[D.moveset]||'a',D.seed].join('.');
+  const body=head+'.'+D.codes.map(putVarint).join('');return 'd='+body+'.'+hash32(body).toString(36)}
+function parseDuel(frag){const body=frag.slice(2),i=body.lastIndexOf('.');if(i<0)throw 'format';
+  const pre=body.slice(0,i),chk=body.slice(i+1);if(hash32(pre).toString(36)!==chk)throw 'check';
+  const p=pre.split('.');if(p.length!==6||p[0]!=='1')throw 'format';
+  const kind=p[1],size=+p[2],moveset=MS_DEC[p[3]]||'all',seed=p[4],mstr=p[5];
+  if(!KIND[kind]||![4,6,9].includes(size))throw 'format';
+  const codes=[];let pos=0;while(pos<mstr.length){const [n,np]=getVarint(mstr,pos);codes.push(n);pos=np}
+  return {kind,size,moveset,seed,codes}}
+// challenge: a seeded solo puzzle reproduced from the seed; n (scramble depth) is carried so the puzzle matches exactly
+function seededSolo(size,moveset,n,seed){const S=fresh(n,size,moveset,seed);S.n=n;S.challenge={size,moveset,n,seed};if(size===4)S.challenge.par=dist4(S);return S}
+function encodeChallenge(S,by){const head=['1',String(S.size),MS_ENC[S.moveset]||'a',(S.n||5).toString(36),S.seed].join('.');
+  let s='c='+head+'.'+hash32(head).toString(36);if(by!=null)s+='&by='+by;return s}
+function parseChallenge(frag){let by=null,f=frag;const amp=f.indexOf('&');if(amp>=0){const mm=/(?:^|&)by=(\d+)/.exec(f.slice(amp+1));if(mm)by=+mm[1];f=f.slice(0,amp)}
+  const body=f.slice(2),i=body.lastIndexOf('.');if(i<0)throw 'format';
+  const pre=body.slice(0,i),chk=body.slice(i+1);if(hash32(pre).toString(36)!==chk)throw 'check';
+  const p=pre.split('.');if(p.length!==5||p[0]!=='1')throw 'format';
+  const size=+p[1],moveset=MS_DEC[p[2]]||'all',n=parseInt(p[3],36),seed=p[4];
+  if(![4,6,9].includes(size)||!(n>0))throw 'format';
+  return {size,moveset,n,seed,by}}
+// anonymous stats: safe no-op under node / when the player opted out or the browser asks not to be tracked
+function statsAllowed(){try{if(typeof localStorage!=='undefined'&&localStorage.getItem('hoppaku-stats')==='off')return false}catch(e){}
+  if(typeof navigator==='undefined')return false;
+  return navigator.doNotTrack!=='1'&&navigator.globalPrivacyControl!==true}
+function stat(name){try{if(typeof window!=='undefined'&&statsAllowed()&&window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,event:true})}catch(e){}}
+// pure retention core: advance the play-day store for one calendar date; returns the milestone to fire, if any
+const RETMS=[2,3,7,14,30,60,100];
+function retentionTick(store,date){store=store||{days:0,last:'',fired:{}};store.fired=store.fired||{};
+  if(store.last===date)return {store,fire:null};
+  store.days=(store.days||0)+1;store.last=date;
+  let fire=null;if(RETMS.includes(store.days)&&!store.fired[store.days]){store.fired[store.days]=1;fire='returning-day-'+store.days}
+  return {store,fire}}
+
 if(typeof document==='undefined'){ // self-test under node
   const check=(S,m)=>{const g0=S.g.slice(),c0=S.c.slice();applyMap(S,m.map);if(!valid(S.g))throw new Error('invalid '+m.kind);
     for(let d=1;d<=N;d++)for(let c=0;c<N;c++)if(S.g.filter((v,i)=>v===d&&S.c[i]===c).length!==1)throw new Error('colour/digit '+m.kind);
@@ -793,6 +871,52 @@ if(typeof document==='undefined'){ // self-test under node
    {let L=0,M=0,n=0;for(let t=0;t<25;t++){const S=fresh(12,4,'all');if(isSolved(S))continue;const p=pairsPlan(S);let T={g:S.g,c:S.c};for(const st of p.steps)T=after(T,st.m);if(!isSolved(T))throw new Error('pairs');n++;L+=p.steps.length;M=Math.max(M,p.steps.length)}console.log('pairs method solves',n,'mean',(L/n).toFixed(1),'max',M)}
    console.log('teach solves',ok,'mean',(len/ok).toFixed(1),'max',mx,'; best-move paths optimal')}
   {const k='2026-12-14';for(const t of ['easy','medium','hard']){const a=dailyState(t,k),b=dailyState(t,k);if(a.g.join()!==b.g.join()||a.c.join()!==b.c.join())throw new Error('daily not repeatable');if(!TIERS[t].par.includes(a.daily.par))throw new Error('daily par');console.log('daily',t,'par',a.daily.par)}}
+  { // link duels (handoff 20 §4): round-trip, reshuffle determinism, length, challenges, stats, retention
+    const assert=(c,m)=>{if(!c)throw new Error(m)};
+    let maxLen=0,games=0;
+    for(const size of [4,6,9])for(const kind of ['bl','rc']){
+      const seed=newSeed(),A=freshDuel(size,kind,'all',seed);A.duel.link=true;games++;
+      while(A.duel.turn<A.duel.total){
+        const m=bestDuelMove(A),code=moveCode(A,m);assert(code>=0,'moveCode '+kind);
+        duelAdvance(A,m,false);A.duel.codes.push(code);
+        const frag=encodeDuel(A.duel),d=parseDuel(frag);maxLen=Math.max(maxLen,frag.length);
+        const B=freshDuel(d.size,d.kind,d.moveset,d.seed);B.duel.link=true;duelReplay(B,d.codes,d.codes.length);
+        assert(A.g.join()===B.g.join()&&A.c.join()===B.c.join(),'duel S.g/S.c '+kind+size);
+        assert(A.duel.pts.join()===B.duel.pts.join()&&A.duel.score.join()===B.duel.score.join()&&A.duel.turn===B.duel.turn,'duel pts/score/turn '+kind+size);
+        const C=freshDuel(d.size,d.kind,d.moveset,d.seed);C.duel.link=true;duelReplay(C,d.codes,d.codes.length);
+        assert(A.c.join()===C.c.join(),'reshuffle determinism '+kind+size);
+      }
+    }
+    assert(maxLen<1500,'duel link too long: '+maxLen);
+    console.log('link duels: round-trip + determinism ok over',games,'games; longest link',maxLen,'chars');
+    { // rejection: corrupt check, tampered move, illegal/repeated
+      let rej=0;
+      try{parseDuel('d=1.rc.4.a.abcd.AAAA.zzzzzz')}catch(e){rej++}
+      const A=freshDuel(4,'rc','all',newSeed()),good=encodeDuel(A.duel),last=good.slice(-1);
+      try{parseDuel(good.slice(0,-1)+(last==='q'?'r':'q'))}catch(e){rej++}
+      const B=freshDuel(4,'rc','all',newSeed());B.duel.link=true;
+      let bad=0;try{duelReplay(B,[9999],1)}catch(e){bad++}assert(bad===1,'illegal code not rejected');
+      assert(rej===2,'corrupt links not rejected');
+    }
+    console.log('link duels: rejection of corrupt/illegal ok');
+    for(const size of [4,6,9])for(const ms of ['pair','all']){ // challenges (handoff 20 §3)
+      const seed=newSeed(),n=size===4?8:12,S=seededSolo(size,ms,n,seed);
+      const frag=encodeChallenge(S,7),d=parseChallenge(frag),T=seededSolo(d.size,d.moveset,d.n,d.seed);
+      assert(S.g.join()===T.g.join()&&S.c.join()===T.c.join(),'challenge puzzle '+size+ms);
+      assert(d.by===7,'challenge by');
+      if(size===4)assert(dist4(S)===dist4(T)&&S.challenge.par===dist4(S),'challenge par');
+    }
+    console.log('challenges: round-trip + par ok');
+    assert(typeof stat==='function','stat fn');stat('selftest');assert(statsAllowed()===false,'stats must be off under node');
+    { // retention (handoff 21 §4): milestones fire once each, only on distinct days
+      let store=null;const fired=[];
+      const dates=[];for(let i=0;i<120;i++)dates.push('d'+i);
+      for(const dt of dates){const r=retentionTick(store,dt);store=r.store;if(r.fire)fired.push(r.fire)}
+      const r2=retentionTick(store,dates[dates.length-1]);assert(r2.fire===null&&r2.store.days===120,'same-day must not advance');
+      assert(fired.join(',')==='returning-day-2,returning-day-3,returning-day-7,returning-day-14,returning-day-30,returning-day-60,returning-day-100','retention milestones: '+fired.join(','));
+    }
+    console.log('stats no-op + retention milestones ok');
+  }
   console.log('self-test ok');
 }else{
   let S,sel=null,opts=[],oi=0,tip='',tiles=[],busy=false,sound=true,actx=null,plan=null,loan=new Set(),method='box',teachOn=false,cb=(()=>{try{return localStorage.getItem('hoppaku-cb')==='1'}catch(e){return false}})(),skin=DEFAULT_SKIN,hopMap=null;
@@ -873,9 +997,15 @@ if(typeof document==='undefined'){ // self-test under node
     $('undo').innerHTML=D?'Pass':'&#8630; Undo';$('shuffle').hidden=!!D;$('redo').hidden=!!D;$('redo').disabled=!!D||!(S.fut&&S.fut.length);$('undo').disabled=D?over:!S.hist.length;
     $('back').hidden=$('fwd').hidden=!D;
     if(D){$('back').disabled=!D.hist.length;$('fwd').disabled=over&&!D.fut.length}
-    $('suggest').disabled=!!over||(!D&&solved);
+    $('suggest').disabled=!!over||(!D&&solved)||!!(D&&D.link);
     const four=!D&&N===4;$('suggest').textContent=four?'Best move':'Suggest';$('teach').hidden=!four;$('methrow').hidden=!four;for(const x of ['box','pair','v1'])$('meth-'+x).setAttribute('aria-pressed',method===x);$('dailyrow').hidden=!!D;$('cb-on').setAttribute('aria-pressed',cb);$('cb-off').setAttribute('aria-pressed',!cb);dailyLabels();$('teach').textContent=teachOn?'Stop teaching':'Teach me';$('duelrow').hidden=!D;$('teach').disabled=solved;
     $('scrrow').hidden=!!D;$('newduel').hidden=!D;
+    const link=!!(D&&D.link),myTurn=link&&side(D)===D.me&&!over,madeMove=link&&D.codes.length>D.sent;
+    $('send').hidden=!link;$('friend-chal').disabled=!!D;
+    if(link){$('fwd').hidden=true;$('newduel').hidden=true;
+      $('back').hidden=false;$('back').innerHTML='&#8630; Undo';$('back').disabled=busy||D.codes.length<=D.sent;
+      $('undo').disabled=busy||over||!myTurn;
+      $('send').disabled=busy||!(madeMove&&(!myTurn||over));$('send').textContent=over?'Send result':'Send move';}
     $('play-solo').setAttribute('aria-pressed',!D);$('play-duel').setAttribute('aria-pressed',!!D&&D.kind==='bl');$('play-rc').setAttribute('aria-pressed',!!D&&D.kind==='rc');
     for(const x of ['row','col','box'])$('mode-'+x).setAttribute('aria-pressed',S.mode===x);
     for(const n of [2,5,12])$('scr-'+n).setAttribute('aria-pressed',S.n===n);
@@ -901,11 +1031,15 @@ if(typeof document==='undefined'){ // self-test under node
         msg=`${tip}<strong>${moveText(m)}.</strong> ${K.label[0]} ${K.strict?'progress ':''}${fmt(e.d[0])}, ${K.label[1]} ${fmt(e.d[1])}${[0,1].map(q=>e.lines[q]?'; completes a '+K.unit[q]+' for '+fmt(e.lines[q]):'').join('')}${e.blocks?'; completes a block for '+fmt(K.bonus*e.blocks):''}.`}
     }
     else if(solved&&S.daily&&S.moves)msg=`${tip}<strong>Today's ${TIERS[S.daily.tier].name.toLowerCase()} puzzle solved in ${S.moves} ${S.moves===1?'move':'moves'}</strong> (par ${S.daily.par})${S.moves<=S.daily.par?'. Perfect!':'.'} A new one tomorrow. <button class="btn" id="share-btn">Share</button>`;
+    else if(solved&&S.chalBy!==undefined&&S.moves)msg=`<strong>Challenge solved in ${S.moves} ${S.moves===1?'move':'moves'}${S.par!=null?' (par '+S.par+')':''}!</strong> ${S.chalBy!=null?(S.moves<S.chalBy?`You beat your friend's ${S.chalBy} \u{1F438}. `:S.moves===S.chalBy?`You matched your friend's ${S.chalBy}. `:`Your friend did it in ${S.chalBy}. `):''}New grid for one of your own.`;
     else if(solved)msg=S.moves?`<strong>Every box is one colour, in ${S.moves} ${S.moves===1?'move':'moves'}.</strong> Scramble again, or try a new grid.`:'<strong>Every box is one colour.</strong> Pick a scramble to begin.';
     else if(sel===null)msg=tip||(S.daily?`<strong>Daily puzzle, ${TIERS[S.daily.tier].name}</strong> (par ${S.daily.par}). `:'')+'Tap a tile, then a tile with a different number.';
     else if(!m)msg=`<strong>${S.g[sel]}</strong> picked. Tap a tile with another number${S.moveset!=='pair'?', or a tile in the same column of its band':''}.`;
     else{const cross=m.map.filter(([f,t])=>box(f)!==box(t)).length;
       msg=`${tip}<strong>${moveText(m)}.</strong> ${cross?cross+' change box.':'None change box.'}`}
+    if(D&&D.link&&!D.pending){
+      if(over)msg+=' <strong>Press Send result to reply.</strong>';
+      else if(side(D)!==D.me)msg='<strong>Turn complete.</strong> Press <strong>Send move</strong> to copy a link for your opponent, then send it in your chat. You can Undo until you send.';}
     document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'));
     if(tut){const g=tutGuide();if(g){msg=g.msg+' <button class="tutskip" id="tut-skip">Skip tutorial</button>';if(g.el)g.el.classList.add('glow')}}
     $('hint').innerHTML=msg;drawLinks();
@@ -1058,25 +1192,29 @@ if(typeof document==='undefined'){ // self-test under node
   }
 
   // ---- turns
-  function duelStep(m){const D=S.duel;D.hist.push(duelSave());D.fut=[];duelAdvance(S,m,true);
+  function duelStep(m){const D=S.duel;
+    if(D.link){const code=m?moveCode(S,m):0;if(m&&code<=0)return false;D.codes.push(code)}
+    recordPlayDay();
+    D.hist.push(duelSave());D.fut=[];duelAdvance(S,m,true);
     if(D.pending){busy=true;draw(m?new Set(m.map.map(([,t])=>t)):null);const lag=skin==='frogs'&&!reduced?600:0;setTimeout(celebrateDuel,lag);
       setTimeout(()=>{duelFinish(S);busy=false;reset();draw()},2750+lag);return true}
     return false}
-  function duelSave(){const D=S.duel;return {g:S.g.slice(),c:S.c.slice(),note:D.note,pts:D.pts.slice(),base:D.base.slice(),score:D.score.slice(),seen:D.seen.slice()}}
-  function duelLoad(h){const D=S.duel;S.g=h.g;S.c=h.c;D.note=h.note;D.pts=h.pts;D.base=h.base;D.score=h.score;D.seen=h.seen;D.pending=false;D.flash=null}
+  function duelSave(){const D=S.duel;return {g:S.g.slice(),c:S.c.slice(),note:D.note,pts:D.pts.slice(),base:D.base.slice(),score:D.score.slice(),seen:D.seen.slice(),shuffleIndex:D.shuffleIndex}}
+  function duelLoad(h){const D=S.duel;S.g=h.g;S.c=h.c;D.note=h.note;D.pts=h.pts;D.base=h.base;D.score=h.score;D.seen=h.seen;if(h.shuffleIndex!=null)D.shuffleIndex=h.shuffleIndex;D.pending=false;D.flash=null}
   $('trade').onclick=()=>{
     const m=cur();if(!m||busy||!m.map.length||m.map.some(([f,t])=>f===undefined||t===undefined))return;const moved=new Set(m.map.map(([,t])=>t));hopMap=m.map;
     if(S.duel){reset();if(duelStep(m))return;draw(moved);return}
     S.hist.push({g:S.g.slice(),c:S.c.slice(),path:S.path.slice(),retrace:S.retrace});if(S.hist.length>200)S.hist.shift();S.fut=[];
-    S.moves++;soloTrade(S,m);reset();
-    if(tut){tut.m=null;if(isSolved(S))try{localStorage.setItem('hoppaku-tut','1')}catch(e){}}
+    S.moves++;recordPlayDay();soloTrade(S,m);reset();
+    if(tut){tut.m=null;if(isSolved(S)){stat('tutorial-finish');try{localStorage.setItem('hoppaku-tut','1')}catch(e){}}}
     draw(moved);
-    if(eggCheck(m)&&!isSolved(S))tongueWave(reduced?0:620);
+    if(eggCheck(m)&&!isSolved(S)){stat('tongue-wave');tongueWave(reduced?0:620)}
     if(teachOn){if(isSolved(S))teachOn=false;else setTimeout(()=>{if(teachOn&&!busy)showTeach()},skin==='frogs'&&!reduced?650:150)}
     if(isSolved(S)){const o=board.getBoundingClientRect(),origins=[];
       for(let b=0;b<N;b++){const r=rectAround(cellsOf('boxes',b),o);origins.push({x:r.x+r.w/2,y:r.y+r.h/2,c:b})}
       // with frogs, wait for the last frog to land; then the banner and the wave start together
       dailyMark();
+      if(!S._solved){S._solved=true;stat('solved-'+N+'x'+N);if(S.daily)stat('daily-'+S.daily.tier+'-solved');if(S.chalBy!==undefined)stat('challenge-solved')}
       const go=()=>{celebrate('SOLVED!',`${S.moves} ${S.moves===1?'move':'moves'}`,origins,true);cheer([...Array(N*N).keys()],0)};
       if(skin==='frogs'&&!reduced)setTimeout(go,600);else go()}
   };
@@ -1084,7 +1222,7 @@ if(typeof document==='undefined'){ // self-test under node
   $('suggest').onclick=()=>{
     menuClose();if(tut)tutEnd();if(busy)return;teachOn=false;reset();
     if(S.duel){const m=bestDuelMove(S);if(m)show(m,'Suggestion. ');else tip='No move helps the side to move. Suggestion: pass.'}
-    else if(N===4){const r=bestMove4(S);show(r.move,`Best move: ${r.d} ${r.d===1?'move':'moves'} from solved. `)}
+    else if(N===4){stat('best-move');const r=bestMove4(S);show(r.move,`Best move: ${r.d} ${r.d===1?'move':'moves'} from solved. `)}
     else{const r=soloHint(S);if(!r)tip='No suggestion from here. Scramble again to get a fresh puzzle.';else show(r.move,r.text)}
     draw();
   };
@@ -1098,10 +1236,12 @@ if(typeof document==='undefined'){ // self-test under node
     if(loan.size)tip+=`Gold ring: ${[...loan].map(i=>`the ${CNAME[S.c[i]]} ${S.g[i]} (in ${bn(S,box(i))})`).join(', ')}, away from home until the dance ends. `;
     draw();
   }
-  $('teach').onclick=()=>{menuClose();if(tut)tutEnd();if(teachOn){teachOn=false;reset();draw();return}teachOn=true;showTeach()};
+  $('teach').onclick=()=>{menuClose();if(tut)tutEnd();if(teachOn){teachOn=false;reset();draw();return}teachOn=true;stat('teach-'+(method==='v1'?'1234':method));showTeach()};
   for(const x of ['box','pair','v1'])$('meth-'+x).onclick=()=>{method=x;plan=null;if(teachOn){menuClose();showTeach()}else{reset();draw()}};
-  for(const x of ['tiles','frogs'])$('look-'+x).onclick=()=>{menuClose();skin=x;document.body.classList.toggle('frogs',skin==='frogs');draw()};
-  $('back').onclick=()=>{const D=S.duel;if(busy||!D||!D.hist.length)return;D.fut.push(duelSave());duelLoad(D.hist.pop());D.turn--;reset();draw()};
+  for(const x of ['tiles','frogs'])$('look-'+x).onclick=()=>{menuClose();skin=x;stat('look-'+x);document.body.classList.toggle('frogs',skin==='frogs');draw()};
+  $('back').onclick=()=>{const D=S.duel;if(busy||!D||!D.hist.length)return;
+    if(D.link&&D.codes.length<=D.sent)return;
+    D.fut.push(duelSave());duelLoad(D.hist.pop());D.turn--;if(D.link)D.codes.pop();reset();draw()};
   $('fwd').onclick=()=>{const D=S.duel;if(busy||!D)return;
     if(D.fut.length){D.hist.push(duelSave());duelLoad(D.fut.pop());D.turn++;reset();draw();return}
     if(D.turn>=D.total)return;
@@ -1114,25 +1254,27 @@ if(typeof document==='undefined'){ // self-test under node
   $('redo').onclick=()=>{if(busy||S.duel||!S.fut||!S.fut.length)return;if(tut)tut.m=null;const f=S.fut.pop();S.hist.push({g:S.g.slice(),c:S.c.slice(),path:S.path.slice(),retrace:S.retrace});S.g=f.g;S.c=f.c;S.path=f.path||[];S.retrace=!!f.retrace;S.moves++;reset();draw()};
   for(const x of ['row','col','box'])$('mode-'+x).onclick=()=>{S.mode=x;
     if(sel!==null&&opts.length&&opts[0].kind==='pair'){const m0=opts[0],other=S.g[sel]===m0.a?m0.b:m0.a;opts[0]=pairMove(S.g,sel,other,x)}draw()};
-  for(const n of [2,5,12])$('scr-'+n).onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();rescramble(S,n);reset();draw()};
-  $('shuffle').onclick=()=>{if(busy)return;teachOn=false;if(tut)tutEnd();const mode=S.mode;S=fresh(S.n,N,S.moveset);S.mode=mode;reset();draw()};
-  $('newgrid').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();const mode=S.mode;S=fresh(S.n,N,S.moveset);S.mode=mode;reset();draw()};
-  for(const z of [4,6,9])$('size-'+z).onclick=()=>{menuClose();if(z===N)return;teachOn=false;if(tut)tutEnd();const mode=S.mode;S=S.duel?freshDuel(z,S.duel.kind,S.moveset):fresh(S.n,z,S.moveset);S.mode=mode;reset();build();draw()};
+  // a fresh solo puzzle, seeded so it can be shared as a challenge; 4x4 carries its par
+  function soloFresh(n,size,ms){const T=fresh(n,size,ms,newSeed());if(size===4)T.par=dist4(T);return T}
+  for(const n of [2,5,12])$('scr-'+n).onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();const mode=S.mode;S=soloFresh(n,N,S.moveset);S.mode=mode;stat('shuffle');reset();draw()};
+  $('shuffle').onclick=()=>{if(busy)return;teachOn=false;if(tut)tutEnd();const mode=S.mode;S=soloFresh(S.n,N,S.moveset);S.mode=mode;stat('shuffle');reset();draw()};
+  $('newgrid').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();const mode=S.mode;S=soloFresh(S.n,N,S.moveset);S.mode=mode;stat('shuffle');reset();draw()};
+  for(const z of [4,6,9])$('size-'+z).onclick=()=>{menuClose();if(z===N)return;teachOn=false;if(tut)tutEnd();const mode=S.mode;S=S.duel?freshDuel(z,S.duel.kind,S.moveset,newSeed()):soloFresh(S.n,z,S.moveset);S.mode=mode;if(S.duel)S.duel.link=false;if(z===6)stat('size-6');if(z===9)stat('size-9');reset();build();draw()};
   for(const ms of ['pair','all'])$('set-'+ms).onclick=()=>{S.moveset=ms;reset();draw()};
-  function play(kind){const mode=S.mode,ms=S.moveset;S=kind?freshDuel(N,kind,ms):fresh(5,N,ms);S.mode=mode;reset();draw()}
+  function play(kind){const mode=S.mode,ms=S.moveset;S=kind?freshDuel(N,kind,ms,newSeed()):soloFresh(5,N,ms);S.mode=mode;if(kind)stat('duel-start-local');reset();draw()}
   $('play-solo').onclick=()=>{menuClose();teachOn=false;if(S.duel)play(null)};
   $('play-duel').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();if(!S.duel||S.duel.kind!=='bl')play('bl')};
   $('play-rc').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();if(!S.duel||S.duel.kind!=='rc')play('rc')};
   $('newduel').onclick=()=>play(S.duel.kind);
-  function menuOpen(){dailyLabels();$('menu').hidden=false;$('menu-btn').setAttribute('aria-expanded','true')}
+  function menuOpen(){dailyLabels();renderOngoing();statLabels();$('menu').hidden=false;$('menu-btn').setAttribute('aria-expanded','true')}
   function menuClose(){$('menu').hidden=true;$('menu-btn').setAttribute('aria-expanded','false')}
   function dailyDone(){try{return JSON.parse(localStorage.getItem('hoppaku-daily')||'{}')}catch(e){return {}}}
   function dailyMark(){if(!S.daily)return;try{const d=dailyDone(),k=S.daily.key+'|'+S.daily.tier,old=d[k],om=old&&(old.moves||old);if(!om||om>S.moves)d[k]={moves:S.moves,par:S.daily.par};localStorage.setItem('hoppaku-daily',JSON.stringify(d))}catch(e){}}
   function dailyLabels(){const d=dailyDone(),k=todayKey();let any=false;for(const t of ['easy','medium','hard']){const b=$('day-'+t),v=d[k+'|'+t];if(v)any=true;b.textContent=TIERS[t].name+(v?' \u2713':'');b.setAttribute('aria-pressed',!!(S.daily&&S.daily.tier===t&&S.daily.key===k))}$('share-btn2').disabled=!any}
-  for(const t of ['easy','medium','hard'])$('day-'+t).onclick=()=>{menuClose();if(busy)return;teachOn=false;if(tut)tutEnd();const was=N,mode=S.mode;S=dailyState(t,todayKey());S.mode=mode;reset();if(was!==4)build();draw()};
+  for(const t of ['easy','medium','hard'])$('day-'+t).onclick=()=>{menuClose();if(busy)return;teachOn=false;if(tut)tutEnd();const was=N,mode=S.mode;S=dailyState(t,todayKey());S.mode=mode;stat('daily-'+t+'-start');reset();if(was!==4)build();draw()};
   // ---- first-time tutorial: a fixed two-move puzzle, played with a glowing guide
   let tut=null;
-  function tutStart(){menuClose();teachOn=false;const was=N,mode=S.mode;S=dailyState('easy','tutorial');S.daily=null;S.moveset='pair';S.mode='row';tut={m:null};reset();if(was!==4)build();draw()}
+  function tutStart(){menuClose();teachOn=false;const was=N,mode=S.mode;S=dailyState('easy','tutorial');S.daily=null;S.moveset='pair';S.mode='row';tut={m:null};stat('tutorial-start');reset();if(was!==4)build();draw()}
   function tutEnd(){tut=null;try{localStorage.setItem('hoppaku-tut','1')}catch(e){}}
   function tutGuide(){
     if(!tut)return null;
@@ -1148,8 +1290,8 @@ if(typeof document==='undefined'){ // self-test under node
     return {msg:`The frogs with dashed outlines will hop to their new pads${m.map.some(([f,t])=>box(f)!==box(t))?', some of them into the next pond':''}. <strong>Press &#9654;.</strong>`,el:$('trade'),cell:-1};
   }
   $('hint').addEventListener('click',e=>{
-    if(e.target.id==='tut-skip'){tutEnd();reset();draw()}
-    if(e.target.id==='share-btn')share();
+    if(e.target.id==='tut-skip'){stat('tutorial-skip');tutEnd();reset();draw()}
+    if(e.target.id==='share-btn'){stat('daily-share');share()}
   });
   $('tut-btn').onclick=tutStart;
   // ---- sharing today's daily results
@@ -1167,9 +1309,9 @@ if(typeof document==='undefined'){ // self-test under node
     const fail=()=>{tip=`Copy this: <br><span style="white-space:pre-wrap;user-select:all">${text}</span><br>`;menuClose();draw()};
     if(ok){done();return}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fail);else fail()}
-  $('share-btn2').onclick=()=>{menuClose();share()};
-  for(const v of [0,1])$(v?'cb-on':'cb-off').onclick=()=>{cb=!!v;try{localStorage.setItem('hoppaku-cb',v?'1':'0')}catch(e){}draw()};
-  $('rules-btn').onclick=()=>{menuClose();$('rules').hidden=false;$('rules').scrollTop=0};
+  $('share-btn2').onclick=()=>{menuClose();stat('daily-share');share()};
+  for(const v of [0,1])$(v?'cb-on':'cb-off').onclick=()=>{cb=!!v;if(v)stat('cb-on');try{localStorage.setItem('hoppaku-cb',v?'1':'0')}catch(e){}draw()};
+  $('rules-btn').onclick=()=>{menuClose();stat('rules-open');$('rules').hidden=false;$('rules').scrollTop=0};
   $('rules-close').onclick=()=>{$('rules').hidden=true};
   $('rules').addEventListener('click',e=>{if(e.target.id==='rules')$('rules').hidden=true});
   $('menu-btn').onclick=menuOpen;$('menu-close').onclick=menuClose;
@@ -1177,12 +1319,94 @@ if(typeof document==='undefined'){ // self-test under node
   addEventListener('keydown',e=>{if(e.key==='Escape'){menuClose();$('rules').hidden=true}});
   $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'sound on':'sound off';$('sound').setAttribute('aria-pressed',sound);if(sound)chime(false)};
   addEventListener('resize',drawLinks);
+  // ---- anonymous stats (handoff 21): cookie-free GoatCounter; loaded only when allowed
+  const SITECODE='hoppaku';   // https://hoppaku.goatcounter.com
+  if(statsAllowed()&&SITECODE&&SITECODE!=='SITECODE'){
+    const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';
+    sc.dataset.goatcounter='https://'+SITECODE+'.goatcounter.com/count';document.head.appendChild(sc);
+  }
+  // record a play-day on the first move of a calendar day, and fire retention milestones
+  function recordPlayDay(){try{const r=retentionTick(JSON.parse(localStorage.getItem('hoppaku-days')||'null'),todayKey());
+    localStorage.setItem('hoppaku-days',JSON.stringify(r.store));if(r.fire)stat(r.fire)}catch(e){}}
+  function statLabels(){const dnt=(typeof navigator!=='undefined')&&(navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true);
+    let off=false;try{off=localStorage.getItem('hoppaku-stats')==='off'}catch(e){}
+    $('stat-on').disabled=$('stat-off').disabled=dnt;
+    $('stat-on').setAttribute('aria-pressed',!dnt&&!off);$('stat-off').setAttribute('aria-pressed',dnt||off);
+    $('stat-off').textContent=dnt?'Off (your browser asks not to be tracked)':'Off';}
+  for(const v of [0,1])$('stat-'+(v?'on':'off')).onclick=()=>{try{localStorage.setItem('hoppaku-stats',v?'on':'off')}catch(e){}statLabels()};
+
+  // ---- shareable links (handoff 20)
+  const baseURL=()=>location.origin+location.pathname;
+  const buildLink=(tag,frag)=>`${baseURL()}?s=${tag}#${frag}`;
+  function copyText(text,okMsg){let ok=false;
+    try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,text.length);ok=document.execCommand('copy');ta.remove()}catch(e){}
+    const done=()=>{tip=okMsg;menuClose();draw()},fail=()=>{tip=`Copy this and send it: <br><span style="white-space:pre-wrap;user-select:all;word-break:break-all">${text}</span><br>`;menuClose();draw()};
+    if(ok){done();return}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fail);else fail()}
+  const perUnit=D=>KIND[D.kind].per, turnOf=D=>Math.min(Math.floor(D.turn/perUnit(D))+1,D.total/perUnit(D)), turns=D=>D.total/perUnit(D);
+  function badLink(kind){S=fresh(5,4,'all',newSeed());setSize(4);build();reset();draw();tip=`<strong>That ${kind} link looks damaged.</strong> Ask your friend to send it again. `;draw()}
+
+  // link duels
+  function startLinkDuel(kind){const mode=S.mode;S=freshDuel(N,kind,S.moveset,newSeed());S.mode=mode;
+    const D=S.duel;D.link=true;D.me=0;D.sent=0;stat('linkduel-start');reset();draw();
+    tip=`<strong>Link duel \u{1F438}</strong> You are ${KIND[kind].names[0]} and move first. Make your move${perUnit(D)>1?'s':''}, then press <strong>Send move</strong> to copy a link for your opponent. `;draw()}
+  function duelStore(){try{return JSON.parse(localStorage.getItem('hoppaku-duels')||'[]')}catch(e){return []}}
+  function saveDuelLink(D){try{const list=duelStore().filter(x=>x.seed!==D.seed);
+    list.unshift({seed:D.seed,kind:D.kind,size:D.size,link:buildLink('duel',encodeDuel(D)),updated:Date.now(),turn:turnOf(D),total:turns(D),over:D.turn>=D.total});
+    localStorage.setItem('hoppaku-duels',JSON.stringify(list.slice(0,12)))}catch(e){}}
+  function sendMove(){const D=S.duel;if(!D||!D.link)return;const url=buildLink('duel',encodeDuel(D)),over=D.turn>=D.total;
+    const msg=over?`Hoppaku duel \u{1F438} — final position. ${url}`
+      :`Your move in Hoppaku (turn ${turnOf(D)} of ${turns(D)}, you're ${KIND[D.kind].names[D.me]}) \u{1F438} ${url}`;
+    D.sent=D.codes.length;saveDuelLink(D);stat('linkduel-move-sent');if(over)stat('linkduel-finished');
+    copyText(msg,'<strong>Link copied!</strong> Send it to your opponent in WhatsApp, Messages or anywhere. When they reply with their link, open it to take your turn. ')}
+  function duelResultText(){const D=S.duel,K=KIND[D.kind],r=duelResult(S),sc=duelScores(S),pt=duelPoints(S),w=r.winner;
+    const youWon=w===D.me?'You win!':w<0?'A draw.':`${KIND[D.kind].names[w]} win.`;
+    return `<strong>Game over. ${youWon}</strong> ${K.names[0]} ${fmt(K.strict?pt[0]:sc[0])}, ${K.names[1]} ${fmt(K.strict?pt[1]:sc[1])}. `}
+  function openDuelLink(d){setSize(d.size);let S0;
+    try{S0=freshDuel(d.size,d.kind,d.moveset,d.seed);S0.duel.link=true;duelReplay(S0,d.codes,Math.max(0,d.codes.length-1))}catch(e){badLink('duel');return}
+    S=S0;build();stat('linkduel-opened');reset();const D=S.duel;
+    const finish=()=>{D.me=side(D);D.sent=d.codes.length;saveDuelLink(D);
+      if(D.turn>=D.total){draw();tip=duelResultText()+'Press <strong>Send result</strong> to reply. ';draw()}
+      else{draw();tip=`<strong>Your opponent moved.</strong> ${D.note||''} You are ${KIND[D.kind].names[D.me]} — your turn. `;draw()}};
+    if(d.codes.length){const code=d.codes[d.codes.length-1];let m=null;try{m=codeMove(S,code)}catch(e){}
+      draw();if(m){hopMap=m.map;const moved=new Set(m.map.map(([,t])=>t));duelAdvance(S,m,false);D.codes.push(code);reset();draw(moved)}else{D.codes.push(code)}finish()}
+    else finish()}
+  function renderOngoing(){const list=duelStore();const box=$('ongoing');$('ongoingrow').hidden=!list.length;box.innerHTML='';
+    for(const g of list){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;text-align:left';
+      b.textContent=`${KIND[g.kind]?KIND[g.kind].names.join(' v '):g.kind} ${g.size}×${g.size} — ${g.over?'finished':'turn '+g.turn+'/'+g.total}`;
+      b.onclick=()=>{menuClose();try{openDuelLink(parseDuel('d='+g.link.split('#d=')[1]))}catch(e){badLink('duel')}};box.appendChild(b)}}
+
+  // challenges
+  function startChallenge(){if(!S||S.duel||!S.seed){tip='Start a solo puzzle first (Shuffle or New grid), then challenge a friend. ';draw();return}
+    const by=isSolved(S)?S.moves:null,url=buildLink('chal',encodeChallenge(S,by));
+    const parTxt=(S.size===4&&S.par!=null)?` (par ${S.par})`:'';
+    const msg=by!=null?`Hoppaku challenge \u{1F438} I solved this one in ${by}${parTxt}. Can you beat me? ${url}`
+      :`Hoppaku challenge \u{1F438} can you solve this one?${parTxt} ${url}`;
+    stat('challenge-sent');copyText(msg,'<strong>Challenge link copied!</strong> Send it to a friend. ')}
+  function openChallengeLink(d){setSize(d.size);let S0;try{S0=seededSolo(d.size,d.moveset,d.n,d.seed)}catch(e){badLink('challenge');return}
+    S=S0;S.moves=0;S.hist=[];S.fut=[];S.par=d.size===4?S0.challenge.par:null;S.chalBy=d.by;build();stat('challenge-opened');reset();draw();
+    const parTxt=d.size===4?` Par ${S.par}.`:'';
+    tip=`<strong>A friend's challenge \u{1F438}</strong>${parTxt}${d.by!=null?` They solved it in ${d.by}.`:''} Make every pond one colour${d.by!=null?', in fewer moves if you can':''}. `;draw()}
+
+  function openFromHash(){const h=location.hash||'';
+    if(/^#d=/.test(h)){try{openDuelLink(parseDuel(h.slice(1)))}catch(e){badLink('duel')}return true}
+    if(/^#c=/.test(h)){try{openChallengeLink(parseChallenge(h.slice(1)))}catch(e){badLink('challenge')}return true}
+    return false}
+
+  // menu wiring for the new entries
+  $('friend-duel').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();startLinkDuel(S.duel?S.duel.kind:'rc')};
+  $('friend-chal').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();startChallenge()};
+  $('send').onclick=sendMove;
+
   function start(data){
     const ok=data&&data.v===2&&data.g&&[4,6,9].includes(data.size)&&data.g.length===data.size*data.size;
-    if(ok){setSize(data.size);S=data;if(S.duel&&S.duel.pending)duelFinish(S)}else S=fresh(5,4,'all');
+    if(ok){setSize(data.size);S=data;if(S.duel&&S.duel.pending)duelFinish(S)}else S=fresh(5,4,'all',newSeed());
     S.v=2;build();draw();
+    let linked=false;try{linked=openFromHash()}catch(e){linked=true}
+    if(location.search){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+    statLabels();
     let seen=false;try{seen=!!localStorage.getItem('hoppaku-tut')}catch(e){seen=true}
-    if(!seen&&!ok)tutStart();
+    if(!seen&&!ok&&!linked)tutStart();
     window.claude?.hot?.snapshot?.(()=>S);
   }
   window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

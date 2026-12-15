@@ -59,10 +59,22 @@ footer{margin-top:40px;color:var(--mute);font-size:14px}
 </table>
 <p>A write-up of the mathematics is in preparation.</p>
 
+<h2>Privacy</h2>
+<p>Hoppaku counts anonymous events, like &ldquo;puzzle solved&rdquo; or &ldquo;tutorial finished&rdquo;, to see what people enjoy and what&rsquo;s too hard. There are no cookies, no accounts and no IDs, and nothing about your games leaves your device. If your browser asks not to be tracked, nothing is sent at all, and you can switch stats off in the menu.</p>
+
 <h2>Credits</h2>
 <p>Hoppaku was created by Nick Howgrave-Graham. The frog artwork and the original lily-pond game are his; the puzzle grew out of earlier explorations of Sudoku &ldquo;trades&rdquo;.</p>
 
 <footer>Hoppaku &middot; beta 0.9 &middot; &copy; 2026 Nick Howgrave-Graham. All rights reserved.</footer>
 </main>
+<script>
+// anonymous page view only; cookie-free, and never loaded when the player opts out or the browser asks not to be tracked
+(function(){try{
+  function allowed(){try{if(localStorage.getItem('hoppaku-stats')==='off')return false}catch(e){}
+    return navigator.doNotTrack!=='1'&&navigator.globalPrivacyControl!==true}
+  if(allowed()){var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+    s.dataset.goatcounter='https://hoppaku.goatcounter.com/count';document.head.appendChild(s)}
+}catch(e){}})();
+</script>
 </body>
 </html>
