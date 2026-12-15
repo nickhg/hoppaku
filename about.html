@@ -40,19 +40,19 @@ footer{margin-top:40px;color:var(--mute);font-size:14px}
 
 <h2>The game</h2>
 <p>The board is a finished Sudoku, and every number is a frog sitting on a lily pad. The frogs come in colours, and the goal is simple: get every pond (every box of the Sudoku) back to a single colour.</p>
-<p>A move picks two numbers and swaps them. The catch is that the board must stay a valid Sudoku the whole time, so a swap can't just exchange two frogs: it changes the smallest set of cells that keeps every row, column and box correct. Often that is just four frogs in a rectangle; sometimes it reaches further. You also choose how the frogs travel to their new pads: along rows, along columns, or staying inside their own pond.</p>
-<p>Each day there are three new 4&nbsp;&times;&nbsp;4 puzzles, the same for everyone: Easy, Medium and Hard, each with an exact par.</p>
+<p>A move picks two numbers and swaps them. The catch is that the board must stay a valid Sudoku the whole time, so a swap can't just exchange two frogs: any other frogs that must hop to keep every row, column and box correct hop too. Often that is just four frogs in a rectangle; sometimes more. You also choose how the frogs travel to their new pads: along rows, along columns, or staying inside their own pond.</p>
+<p>Each day there are three new 4&nbsp;&times;&nbsp;4 puzzles, the same for everyone: Easy, Medium and Hard. Each shows its <em>best</em> &mdash; the fewest moves it can be solved in.</p>
 
 <h2>The mathematics</h2>
 <p>Hoppaku is to Sudoku what the Rubik's cube is to a box of coloured stickers: the moves are rigid, they interact in surprising ways, and the set of positions has real structure.</p>
 <ul>
 <li><strong>Every 4&nbsp;&times;&nbsp;4 puzzle can be solved in at most 8 moves</strong>, and some need all 8. This is the puzzle's &ldquo;God's number&rdquo;, found by exhaustive search and checked independently.</li>
-<li>Up to renaming numbers and colours there are <strong>82,944</strong> genuinely different 4&nbsp;&times;&nbsp;4 positions. The game carries the exact distance to solved for every one of them, which is how <em>Best move</em> and the daily pars work.</li>
+<li>Up to renaming numbers and colours there are <strong>82,944</strong> genuinely different 4&nbsp;&times;&nbsp;4 positions. The game carries the exact distance to solved for every one of them, which is how <em>Best move</em> and the daily puzzles work.</li>
 <li>Not every arrangement of frogs can be reached. A parity rule, a little like the one that stops you swapping two stickers on a Rubik's cube, cuts the possibilities exactly in half.</li>
 <li>The larger boards are open. Nobody yet knows God's number for 6&nbsp;&times;&nbsp;6 or 9&nbsp;&times;&nbsp;9.</li>
 </ul>
 <table>
-<tr><th>Daily tier</th><th>Par</th></tr>
+<tr><th>Daily tier</th><th>Best</th></tr>
 <tr><td>Easy</td><td>2 moves</td></tr>
 <tr><td>Medium</td><td>4 moves</td></tr>
 <tr><td>Hard</td><td>6 to 8 moves</td></tr>
