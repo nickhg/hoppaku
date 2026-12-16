@@ -19,11 +19,11 @@
 <meta property="og:url" content="https://hoppaku.com/about.html">
 <meta property="og:title" content="About Hoppaku">
 <meta property="og:description" content="The frogs, the rules, and the mathematics behind Hoppaku — including its God's number.">
-<meta property="og:image" content="https://hoppaku.com/og.png">
+<meta property="og:image" content="https://hoppaku.com/og-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hoppaku.com/og.png">
+<meta name="twitter:image" content="https://hoppaku.com/og-v2.png">
 <style>
 :root{color-scheme:dark;--bg:#1d222c;--panel:#272e3b;--line:#3a4354;--ink:#eef1f6;--mute:#9aa5b8;--gold:#ffd34d}
 *{box-sizing:border-box}
@@ -52,19 +52,19 @@ footer{margin-top:40px;color:var(--mute);font-size:14px}
 <a class="play" href="./">Play Hoppaku</a>
 
 <h2>The game</h2>
-<p>The board is a finished Sudoku, and every number is a frog sitting on a lily pad. The frogs come in colours, and the goal is simple: get every pond (every box of the Sudoku) back to a single colour.</p>
+<p>The board is a finished Sudoku, and every number is a frog sitting on a lily pad. The frogs come in colors, and the goal is simple: get every pond (every box of the Sudoku) back to a single color.</p>
 <p>A move picks two numbers and swaps them. The catch is that the board must stay a valid Sudoku the whole time, so a swap can't just exchange two frogs: any other frogs that must hop to keep every row, column and box correct hop too, and lazy frogs stay put. Often that is just four frogs in a rectangle; sometimes more. You also choose how the frogs travel to their new pads: along rows, along columns, or staying inside their own pond.</p>
 <p>Each day there are three new 4&nbsp;&times;&nbsp;4 puzzles, the same for everyone: Easy, Medium and Hard. Each shows its <em>best</em> &mdash; the fewest moves it can be solved in.</p>
 
 <h2>The mathematics</h2>
-<p>Hoppaku is to a finished Sudoku what a Rubik's cube is to a coloured cube: scramble it, then find your way home. The moves are rigid, they interact in surprising ways, and the set of positions has real structure.</p>
+<p>Hoppaku is to a finished Sudoku what a Rubik's cube is to a colored cube: scramble it, then find your way home. The moves are rigid, they interact in surprising ways, and the set of positions has real structure.</p>
 <ul>
 <li><strong>Every 4&nbsp;&times;&nbsp;4 puzzle can be solved in at most 8 moves</strong>, and some need all 8. This is the puzzle's &ldquo;God's number&rdquo;, found by exhaustive search and checked independently.</li>
-<li>Up to renaming numbers and colours there are <strong>82,944</strong> genuinely different 4&nbsp;&times;&nbsp;4 positions. The game carries the exact distance to solved for every one of them, which is how <em>Best move</em> and the daily puzzles work.</li>
+<li>Up to renaming numbers and colors there are <strong>82,944</strong> genuinely different 4&nbsp;&times;&nbsp;4 positions. The game carries the exact distance to solved for every one of them, which is how <em>Best move</em> and the daily puzzles work.</li>
 <li>Not every arrangement of frogs can be reached. A parity rule, a little like the one that stops you swapping two stickers on a Rubik's cube, cuts the possibilities exactly in half.</li>
 <li>The larger boards are open. Nobody yet knows God's number for 6&nbsp;&times;&nbsp;6 or 9&nbsp;&times;&nbsp;9.</li>
 </ul>
-<p><strong>Which God's number?</strong> &ldquo;Solved&rdquo; can mean different things. Hoppaku counts a board as solved when every pond is a single colour, whichever colour it is &mdash; like a Rubik's cube where each face only has to be one colour. That's the friendliest goal, and it gives God's number&nbsp;8. Stricter goals take more moves: requiring each pond to have its <em>own</em> colour (the home colouring) needs up to&nbsp;<strong>10</strong>, and requiring every frog back in its exact starting cell, as if the board were a picture cut into 16 pieces, needs up to&nbsp;<strong>12</strong>. We chose the gentlest goal to keep the game approachable; a picture mode may arrive later.</p>
+<p><strong>Which God's number?</strong> &ldquo;Solved&rdquo; can mean different things. Hoppaku counts a board as solved when every pond is a single color, whichever color it is &mdash; like a Rubik's cube where each face only has to be one color. That's the friendliest goal, and it gives God's number&nbsp;8. Stricter goals take more moves: requiring each pond to have its <em>own</em> color (the home coloring) needs up to&nbsp;<strong>10</strong>, and requiring every frog back in its exact starting cell, as if the board were a picture cut into 16 pieces, needs up to&nbsp;<strong>12</strong>. We chose the gentlest goal to keep the game approachable; a picture mode may arrive later.</p>
 <table>
 <tr><th>Daily tier</th><th>Best</th></tr>
 <tr><td>Easy</td><td>2 moves</td></tr>
