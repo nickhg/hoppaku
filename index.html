@@ -54,6 +54,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .puz .name{font-size:17px;font-weight:600}
 .puz .sub{font-size:13.5px;color:var(--mute);margin-top:2px}
 .puz .sub .tick{color:#2a9d5c;font-weight:600}
+.puznote{font-size:12.5px;color:var(--mute);line-height:1.4}
 body.frogs .tray{background:#13506a!important}
 body.frogs .tile{background:transparent!important;box-shadow:none;position:relative;overflow:visible}
 body.frogs .tile.moved{animation:none}
@@ -1191,6 +1192,7 @@ if(typeof document==='undefined'){ // self-test under node
   };
   $('suggest').onclick=()=>{
     menuClose();if(tut)tutEnd();if(busy)return;teachOn=false;reset();
+    if(S.daily)S.daily.helped=true; // using Best move on a daily is allowed, but the shared result marks it
     if(S.duel){const m=bestDuelMove(S);if(m)show(m,'Suggestion. ');else tip='No move helps the side to move. Suggestion: pass.'}
     else if(N===4){stat('best-move');const r=bestMove4(S);show(r.move,`Best move: ${r.d} ${r.d===1?'move':'moves'} from solved. `)}
     else{const r=soloHint(S);if(!r)tip='No suggestion from here. Scramble again to get a fresh puzzle.';else show(r.move,r.text)}
@@ -1206,7 +1208,7 @@ if(typeof document==='undefined'){ // self-test under node
     if(loan.size)tip+=`Gold ring: ${[...loan].map(i=>`the ${CNAME[S.c[i]]} ${S.g[i]} (in ${bn(S,box(i))})`).join(', ')}, away from home until the dance ends. `;
     draw();
   }
-  $('teach').onclick=()=>{menuClose();if(tut)tutEnd();if(teachOn){teachOn=false;reset();draw();return}teachOn=true;stat('teach-'+(method==='v1'?'1234':method));showTeach()};
+  $('teach').onclick=()=>{menuClose();if(tut)tutEnd();if(teachOn){teachOn=false;reset();draw();return}teachOn=true;if(S.daily)S.daily.helped=true;stat('teach-'+(method==='v1'?'1234':method));showTeach()};
   for(const x of ['box','pair','v1'])$('meth-'+x).onclick=()=>{method=x;plan=null;if(teachOn){menuClose();showTeach()}else{reset();draw()}};
   for(const x of ['tiles','frogs'])$('look-'+x).onclick=()=>{menuClose();skin=x;stat('look-'+x);document.body.classList.toggle('frogs',skin==='frogs');draw()};
   $('back').onclick=()=>{const D=S.duel;if(busy||!D||!D.hist.length)return;
@@ -1238,20 +1240,22 @@ if(typeof document==='undefined'){ // self-test under node
   function menuOpen(){renderOngoing();statLabels();$('menu').hidden=false;$('menu-btn').setAttribute('aria-expanded','true')}
   function menuClose(){$('menu').hidden=true;$('menu-btn').setAttribute('aria-expanded','false')}
   function dailyDone(){try{return JSON.parse(localStorage.getItem('hoppaku-daily')||'{}')}catch(e){return {}}}
-  function dailyMark(){if(!S.daily)return;try{const d=dailyDone(),k=S.daily.key+'|'+S.daily.tier,old=d[k],om=old&&(old.moves||old);if(!om||om>S.moves)d[k]={moves:S.moves,par:S.daily.par};localStorage.setItem('hoppaku-daily',JSON.stringify(d))}catch(e){}}
+  function dailyMark(){if(!S.daily)return;try{const d=dailyDone(),k=S.daily.key+'|'+S.daily.tier,old=d[k],om=old&&(old.moves||old);if(!om||om>S.moves)d[k]={moves:S.moves,par:S.daily.par,helped:!!S.daily.helped};localStorage.setItem('hoppaku-daily',JSON.stringify(d))}catch(e){}}
   // the Daily overlay: its own sheet, independent of the menu
   function puzOpen(){renderPuzzles();$('puzzles').hidden=false;$('puz-btn').setAttribute('aria-expanded','true')}
   function puzClose(){$('puzzles').hidden=true;$('puz-btn').setAttribute('aria-expanded','false')}
   function startDaily(t){puzClose();if(busy)return;teachOn=false;if(tut)tutEnd();const was=N,mode=S.mode;S=dailyState(t,todayKey());S.mode=mode;stat('daily-'+t+'-start');reset();if(was!==4)build();draw()}
-  function renderPuzzles(){const d=dailyDone(),k=todayKey(),list=$('puzlist');let any=false;list.innerHTML='';
-    for(const t of ['easy','medium','hard']){const T=TIERS[t],v=d[k+'|'+t],mv=v&&(v.moves||v);if(v)any=true;
+  function renderPuzzles(){const d=dailyDone(),k=todayKey(),list=$('puzlist');let any=false,anyHelp=false;list.innerHTML='';
+    for(const t of ['easy','medium','hard']){const T=TIERS[t],v=d[k+'|'+t],mv=v&&(v.moves||v);if(v)any=true;if(v&&v.helped)anyHelp=true;
       const active=!!(S.daily&&S.daily.tier===t&&S.daily.key===k);
       const range=T.par.length>1?`${Math.min(...T.par)}\u2013${Math.max(...T.par)}`:`${T.par[0]}`;
-      const sub=v?`<span class="tick">\u2713 solved in ${mv} (best ${v.par})${mv<=v.par?' \u2b50':''}</span>`:`best ${range} moves`;
+      const star=v&&!v.helped&&mv<=v.par?' \u2b50':'',help=v&&v.helped?' \u{1F4A1}':'';
+      const sub=v?`<span class="tick">\u2713 solved in ${mv} (best ${v.par})${star}${help}</span>`:`best ${range} moves`;
       const r=document.createElement('div');r.className='puz';
       r.innerHTML=`<div class="info"><div class="name">${T.name}</div><div class="sub">${sub}</div></div>`;
       const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';b.textContent=active?'Resume':v?'Replay':'Play';
       b.onclick=()=>startDaily(t);r.appendChild(b);list.appendChild(r)}
+    if(anyHelp){const n=document.createElement('div');n.className='puznote';n.innerHTML='\u{1F4A1} = solved with Best move or Teach me (your shared results show this too)';list.appendChild(n)}
     $('puz-share').disabled=!any}
   $('puz-btn').onclick=puzOpen;$('puz-close').onclick=puzClose;
   $('puzzles').addEventListener('click',e=>{if(e.target.id==='puzzles')puzClose()});
@@ -1280,10 +1284,12 @@ if(typeof document==='undefined'){ // self-test under node
   });
   $('puz-tut').onclick=tutStart;
   // ---- sharing today's daily results
-  function shareText(){const d=dailyDone(),k=todayKey(),dt=new Date();
+  function shareText(){const d=dailyDone(),k=todayKey(),dt=new Date();let anyHelp=false;
     const lines=[`Hoppaku \u{1F438} ${dt.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}`];
-    for(const t of ['easy','medium','hard']){const v=d[k+'|'+t];if(!v)continue;const mv=v.moves||v,par=v.par;
-      lines.push(`${TIERS[t].name}: ${'\u{1F438}'.repeat(Math.min(mv,12))}${mv>12?'+':''} ${mv} ${mv===1?'move':'moves'}${par?` (best ${par})`:''}${par&&mv<=par?' \u2B50':''}`)}
+    for(const t of ['easy','medium','hard']){const v=d[k+'|'+t];if(!v)continue;const mv=v.moves||v,par=v.par,helped=!!v.helped;if(helped)anyHelp=true;
+      const mark=helped?' \u{1F4A1}':(par&&mv<=par?' \u2B50':'');
+      lines.push(`${TIERS[t].name}: ${'\u{1F438}'.repeat(Math.min(mv,12))}${mv>12?'+':''} ${mv} ${mv===1?'move':'moves'}${par?` (best ${par})`:''}${mark}`)}
+    if(anyHelp)lines.push('\u{1F4A1} used Best move');
     lines.push('hoppaku.com');return lines.join('\n')}
   function share(){const text=shareText();
     // copy straight to the clipboard, ready to paste into WhatsApp, Messages or anywhere
