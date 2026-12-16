@@ -17,6 +17,19 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hoppaku">
+<meta property="og:url" content="https://hoppaku.com/">
+<meta property="og:title" content="Hoppaku">
+<meta property="og:description" content="A frog-and-Sudoku puzzle: tap two frogs to swap their numbers and make every pond a single colour. Daily puzzles, head-to-head duels and challenge links.">
+<meta property="og:image" content="https://hoppaku.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five colourful frogs on lily pads under the word Hoppaku">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hoppaku">
+<meta name="twitter:description" content="A frog-and-Sudoku puzzle: make every pond a single colour. Daily puzzles, duels and challenge links.">
+<meta name="twitter:image" content="https://hoppaku.com/og.png">
 <meta name="claude:search" content="Hoppaku is a puzzle and two-player game played on a completed Sudoku grid whose tiles are coloured frogs on lily pads, on a 4x4, 6x6 or 9x9 board. You tap two numbers to trade them and every frog that must hop to keep the grid a valid Sudoku hops too, the aim being to make every box (pond) a single colour, or to race an opponent to complete one-colour rows, columns and blocks, with stars and a banner when something is completed. It has daily puzzles, correspondence duels and challenge links, and plays a bit like a Rubik's cube crossed with a sliding-tile puzzle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -982,7 +995,7 @@ if(typeof document==='undefined'){ // self-test under node
     const lock=['trade','suggest','teach','undo','back','fwd','newduel','play-solo','play-duel','play-rc','size-4','size-6','size-9','newgrid','scr-2','scr-5','scr-12'];
     if(busy)for(const id of lock)$(id).disabled=true;
     else for(const id of ['newduel','play-solo','play-duel','play-rc','size-4','size-6','size-9','newgrid','scr-2','scr-5','scr-12'])$(id).disabled=false;
-    let msg;
+    let msg;const TW=skin==='frogs'?'frog':'tile',PW=skin==='frogs'?'pond':'box';
     if(D&&D.pending)msg=`${D.note} <strong>Reshuffling in a moment.</strong>`;
     else if(D){
       const who=K.names[side(D)]+(K.per>1?(D.turn%K.per===0?' (first of two moves)':' (second of two moves)'):'');
@@ -991,18 +1004,18 @@ if(typeof document==='undefined'){ // self-test under node
           :r.by==='points'?`<strong>${K.names[w]} wins, ${pt[w]} to ${pt[1-w]}.</strong>`
           :r.by==='progress'?`<strong>Level at ${pt[0]} each. ${K.names[w]} wins on progress,</strong> ${fmt(sc[w])} against ${fmt(sc[1-w])}.`
           :`<strong>A draw at ${pt[0]} each.</strong>`}
-      else if(sel===null)msg=`${tip||D.note||''} <strong>${who} to move.</strong>${tip||D.note?'':' Tap a tile, then another tile.'}`;
-      else if(!m)msg=`<strong>${S.g[sel]}</strong> picked. Tap a tile with a different number.`;
-      else if(tooBig)msg=`<strong>${moveText(m)}.</strong> Duel moves are capped at 8 tiles.${opts.length>1?' Try another option.':''}`;
+      else if(sel===null)msg=`${tip||D.note||''} <strong>${who} to move.</strong>${tip||D.note?'':` Tap a ${TW}, then another ${TW}.`}`;
+      else if(!m)msg=`<strong>${S.g[sel]}</strong> picked. Tap a ${TW} with a different number.`;
+      else if(tooBig)msg=`<strong>${moveText(m)}.</strong> Duel moves are capped at 8 ${TW}s.${opts.length>1?' Try another option.':''}`;
       else if(ko)msg='That would repeat an earlier position. Choose another move.';
       else{const e=duelEffect(S,m);
         msg=`${tip}<strong>${moveText(m)}.</strong> ${K.label[0]} ${K.strict?'progress ':''}${fmt(e.d[0])}, ${K.label[1]} ${fmt(e.d[1])}${[0,1].map(q=>e.lines[q]?'; completes a '+K.unit[q]+' for '+fmt(e.lines[q]):'').join('')}${e.blocks?'; completes a block for '+fmt(K.bonus*e.blocks):''}.`}
     }
     else if(solved&&S.daily&&S.moves)msg=`${tip}<strong>Today's ${TIERS[S.daily.tier].name.toLowerCase()} puzzle solved in ${S.moves} ${S.moves===1?'move':'moves'}</strong> (best ${S.daily.par})${S.moves<=S.daily.par?'. Perfect!':'.'} A new one tomorrow. <button class="btn" id="share-btn">Share</button>`;
     else if(solved&&S.chalBy!==undefined&&S.moves)msg=`<strong>Challenge solved in ${S.moves} ${S.moves===1?'move':'moves'}${S.par!=null?' (best '+S.par+')':''}!</strong> ${S.chalBy!=null?(S.moves<S.chalBy?`You beat your friend's ${S.chalBy} \u{1F438}. `:S.moves===S.chalBy?`You matched your friend's ${S.chalBy}. `:`Your friend did it in ${S.chalBy}. `):''}New grid for one of your own.`;
-    else if(solved)msg=S.moves?`<strong>Every box is one colour, in ${S.moves} ${S.moves===1?'move':'moves'}.</strong> Scramble again, or try a new grid.`:'<strong>Every box is one colour.</strong> Pick a scramble to begin.';
-    else if(sel===null)msg=tip||(S.daily?`<strong>Daily puzzle, ${TIERS[S.daily.tier].name}</strong> (best ${S.daily.par}). `:'')+'Tap a tile, then a tile with a different number.';
-    else if(!m)msg=`<strong>${S.g[sel]}</strong> picked. Tap a tile with a different number.`;
+    else if(solved)msg=S.moves?`<strong>Every ${PW} is one colour, in ${S.moves} ${S.moves===1?'move':'moves'}.</strong> Scramble again, or try a new grid.`:`<strong>Every ${PW} is one colour.</strong> Pick a scramble to begin.`;
+    else if(sel===null)msg=tip||(S.daily?`<strong>Daily puzzle, ${TIERS[S.daily.tier].name}</strong> (best ${S.daily.par}). `:'')+`Tap a ${TW}, then a ${TW} with a different number.`;
+    else if(!m)msg=`<strong>${S.g[sel]}</strong> picked. Tap a ${TW} with a different number.`;
     else{const cross=m.map.filter(([f,t])=>box(f)!==box(t)).length,bw=skin==='frogs'?'pond':'box';
       msg=`${tip}<strong>${moveText(m)}.</strong> ${cross?cross+' change '+bw+'.':'None change '+bw+'.'}`}
     if(D&&D.link&&!D.pending){
