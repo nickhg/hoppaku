@@ -182,7 +182,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
 <div class="row" id="row2">
   <button class="btn" id="undo" disabled>&#8630; Undo</button>
   <button class="btn" id="redo" disabled>&#8631; Redo</button>
-  <button class="btn" id="shuffle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>Shuffle</button>
+  <button class="btn" id="shuffle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>New Puzzle</button>
 </div>
 <div class="row" id="duelrow" hidden>
   <button class="btn" id="back" hidden>&#9664; Back</button>
@@ -208,7 +208,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
   <p><strong>Daily puzzles.</strong> Every day there are three new 4 &times; 4 puzzles, the same for everyone, in <strong>Daily</strong> (the button at the top): Easy can be solved in 2 moves, Medium in 4, Hard in 6, 7 or 8. That is the fewest moves possible &mdash; the <em>best</em> &mdash; and a tick marks the ones you've solved today.</p>
   <p><strong>Tutorial and sharing.</strong> The first time you open the game, a short tutorial walks you through a two-move puzzle; you can replay it from <strong>Daily</strong>. After a daily puzzle, Share (also in Daily) copies your results for the day, ready to paste.</p>
   <p><strong>Color-blind markings.</strong> Turn these on in the menu and every frog also carries a shape for its color (circle, triangle, square, diamond and so on), so you can match families without relying on color.</p>
-  <p><strong>Undo, Redo, Shuffle.</strong> Undo and Redo step back and forward through your moves. Shuffle starts a fresh puzzle.</p>
+  <p><strong>Undo, Redo, New Puzzle.</strong> Undo and Redo step back and forward through your moves. New Puzzle deals a fresh board.</p>
   <p><strong>Stuck?</strong> In the menu, <em>Best move</em> shows a move that gets you one step closer to solved (on 4 &times; 4), and <em>Teach me</em> walks you through a method, one box at a time.</p>
  </div>
 </div>
@@ -305,7 +305,7 @@ details p{margin:8px 0 0;max-width:62ch}
 <details>
   <summary>How it works</summary>
   <p>The tiles start sorted, one color to a box, and get scrambled. Every move keeps the grid a valid Sudoku, and each tile carries its number with it. The 4 × 4 board uses 1 to 4 and is the easiest place to learn; 6 × 6 has boxes two rows high and three columns wide; 9 × 9 is the full game.</p>
-  <p><strong>The buttons.</strong> Under the board are the three ways tiles can travel (Rows, Columns, Boxes) and &#9654;, which makes the trade; below them, Undo, Redo and Shuffle (a fresh puzzle). Everything else is in the menu (&#9776;): Best move, Teach me, how hard to scramble, board size, the look, the duels and sound.</p>
+  <p><strong>The buttons.</strong> Under the board are the three ways tiles can travel (Rows, Columns, Boxes) and &#9654;, which makes the trade; below them, Undo, Redo and New Puzzle (a fresh board). Everything else is in the menu (&#9776;): Best move, Teach me, how hard to scramble, board size, the look, the duels and sound.</p>
   <p><strong>How a move works.</strong> Tap a tile, then a tile showing a different number. The game finds the closed set of those two numbers around your first tile, where every row, column and box it touches holds one of each, and swaps them across the whole set &mdash; so the frogs that must hop to keep the board a valid Sudoku do, and lazy frogs stay put. One move is one closed set; a separate closed set of the same two numbers elsewhere is a move of its own. The tiles can move along rows, along columns, or within boxes; only rows and columns carry colors into another box.</p>
   <p><strong>Solo.</strong> Make every box a single color; which color goes in which box is up to you. On 6 × 6 and 9 × 9, Suggest picks a move for you and shows it without making it; when no single move gains anything, it retraces the path back to the start.</p>
   <p><strong>Best move and Teach me (4 × 4).</strong> The game knows the exact distance to solved from every 4 × 4 position, and no position is more than 8 moves away. Best move shows a move that gets one step closer, and how many are left. Teach me plays a method a person can follow instead, explaining each step and moving on to the next one after each trade; press Stop teaching in the menu to play on your own. Each box's color is the color of its 1. A crossing of numbers a and b between two side-by-side boxes moves only four tiles when a and b are one above the other in both boxes (side by side, for boxes one above the other). When they are not, a set-up trade with Boxes rearranges tiles inside their boxes without changing any colors.</p>
@@ -1023,7 +1023,7 @@ if(typeof document==='undefined'){ // self-test under node
       else if(side(D)!==D.me)msg='<strong>Turn complete.</strong> Press <strong>Send move</strong> to copy a link for your opponent, then send it in your chat. You can Undo until you send.';}
     document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'));
     if(tut){const g=tutGuide();if(g){
-        if(g.done)msg=g.msg+'<div class="tutend"><button class="btn" id="tut-play">Shuffle &amp; play</button><button class="btn" id="tut-easy">Today’s Easy puzzle</button></div><div class="tutnote">More daily puzzles are under <strong>\u{1F438} Daily</strong>; board size, duels and other settings are in the menu (&#9776;).</div>';
+        if(g.done)msg=g.msg+'<div class="tutend"><button class="btn" id="tut-play">New puzzle &amp; play</button><button class="btn" id="tut-easy">Today’s Easy puzzle</button></div><div class="tutnote">More daily puzzles are under <strong>\u{1F438} Daily</strong>; board size, duels and other settings are in the menu (&#9776;).</div>';
         else msg=g.msg+' <button class="tutskip" id="tut-skip">Skip tutorial</button>';
         if(g.el)g.el.classList.add('glow')}}
     $('hint').innerHTML=msg;drawLinks();
@@ -1382,7 +1382,7 @@ if(typeof document==='undefined'){ // self-test under node
       b.onclick=()=>{menuClose();try{openDuelLink(parseDuel('d='+g.link.split('#d=')[1]))}catch(e){badLink('duel')}};box.appendChild(b)}}
 
   // challenges
-  function startChallenge(){if(!S||S.duel||!S.seed){tip='Start a solo puzzle first (Shuffle or New grid), then challenge a friend. ';draw();return}
+  function startChallenge(){if(!S||S.duel||!S.seed){tip='Start a solo puzzle first (New Puzzle or New grid), then challenge a friend. ';draw();return}
     const by=isSolved(S)?S.moves:null,url=buildLink('chal',encodeChallenge(S,by));
     const parTxt=(S.size===4&&S.par!=null)?` (best ${S.par})`:'';
     const msg=by!=null?`Hoppaku challenge \u{1F438} I solved this one in ${by}${parTxt}. Can you beat me? ${url}`
