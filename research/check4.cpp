@@ -1,0 +1,11 @@
+#include <bits/stdc++.h>
+using namespace std;
+using U=uint64_t;using A=array<int,16>;
+int box(int i){return i/8*2+i%4/2;}
+U pack(A s){U u=0;for(int i=0;i<16;i++)u|=U(s[i])<<(4*i);return u;}
+A unpack(U u){A s;for(int i=0;i<16;i++)s[i]=(u>>(4*i))&15;return s;}
+U canon(A s,bool color){int p[4],c[4];for(int i=0;i<4;i++)p[s[i]/4]=i;for(int &i:s)i=4*p[i/4]+i%4;if(color){int j=0;for(int i:s)if(i/4==0)c[i%4]=j++;for(int&i:s)i=4*(i/4)+c[i%4];}return pack(s);}
+vector<U> goals(bool color){vector<U> g;A s;int r[4]={},c[4]={},b[4]={};function<void(int)> dfs=[&](int i){if(i==16){g.push_back(canon(s,color));return;}int z=15&~(r[i/4]|c[i%4]|b[box(i)]);if(i<4)z&=1<<i;while(z){int j=__builtin_ctz(z),v=1<<j;z^=v;s[i]=j*4+box(i);r[i/4]^=v;c[i%4]^=v;b[box(i)]^=v;dfs(i+1);r[i/4]^=v;c[i%4]^=v;b[box(i)]^=v;}};dfs(0);return g;}
+int main(int argc,char**argv){bool color=argc==1;auto q=goals(color);unordered_map<U,uint8_t> dist;dist.reserve(color?100000:2100000);for(U x:q)dist[x]=0;vector<long long> hist(20);hist[0]=q.size();long long completed=0;for(size_t ii=0;ii<q.size();ii++){U x=q[ii];auto s=unpack(x);int d=dist.at(x);for(int a=0;a<4;a++)for(int b=a+1;b<4;b++){int pa[3][4],pb[3][4],ad[16][3];vector<int> cells;for(int i=0;i<16;i++)if(s[i]/4==a||s[i]/4==b){cells.push_back(i);auto p=s[i]/4==a?pa:pb;p[0][i/4]=i;p[1][i%4]=i;p[2][box(i)]=i;}for(int i:cells){auto p=s[i]/4==a?pb:pa;ad[i][0]=p[0][i/4];ad[i][1]=p[1][i%4];ad[i][2]=p[2][box(i)];}bool seen[16]={};for(int i:cells)if(!seen[i]){vector<int> t={i};seen[i]=1;for(size_t j=0;j<t.size();j++)for(int u:ad[t[j]])if(!seen[u]){seen[u]=1;t.push_back(u);}for(int m=0;m<3;m++){A y=s;for(int j:t)y[j]=s[ad[j][m]];U z=canon(y,color);if(dist.emplace(z,d+1).second){q.push_back(z);hist[d+1]++;}
+ if(color&&m<2)for(int br=0;br<4;br++){vector<int> cells;for(int i=0;i<16;i++)if(box(i)==br)cells.push_back(i);int co=y[cells[0]]%4;bool after=true,before=true;int same=0;vector<int> origin;for(int v:cells){after&=y[v]%4==co;before&=s[v]%4==co;same+=s[v]%4==co;if(s[v]%4!=co&&y[v]%4==co)origin.push_back(box(ad[v][m]));}if(after&&!before){assert(same==2&&origin.size()==2&&origin[0]==origin[1]&&origin[0]!=br);completed++;}}
+ }}}}cout<<"states "<<dist.size()<<" hist ";for(auto a:hist)if(a)cout<<a<<" ";cout<<" completions(counting transport modes) "<<completed<<endl;}
