@@ -1268,7 +1268,9 @@ if(typeof document==='undefined'){ // self-test under node
       const sub=v?`<span class="tick">\u2713 solved in ${mv} (best ${v.par})${star}${help}</span>`:`best ${range} moves`;
       const r=document.createElement('div');r.className='puz';
       r.innerHTML=`<div class="info"><div class="name">${T.name}</div><div class="sub">${sub}</div></div>`;
-      const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';b.textContent=active?'Resume':v?'Replay':'Play';
+      const inProgress=active&&!isSolved(S);
+      const label=inProgress?(v?'Resume replay':'Resume'):(v?'Replay':'Play');
+      const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';b.textContent=label;
       b.onclick=()=>startDaily(t);r.appendChild(b);list.appendChild(r)}
     if(anyHelp){const n=document.createElement('div');n.className='puznote';n.innerHTML='\u{1F4A1} = solved with Best move or Teach me (your shared results show this too)';list.appendChild(n)}
     $('puz-share').disabled=!any}
