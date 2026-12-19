@@ -731,54 +731,48 @@ function pairsPlan(S0){
   if(out.length)out[0].text=`Box colors come from the 1s: ${[0,1,2,3].map(b=>BNAME[b]+' '+CNAME[t[b]]).join(', ')}. In this method, phase 1 fixes the 2s and, at the same time, makes each box's 3 and 4 the same color. Then in phase 2 the matched 3-4 pairs travel home together, so the 4s never need a dance. `+out[0].text;
   return {steps:out.map(s=>({map:s.m.map,m:s.m,before:s.before.g.join('')+'|'+s.before.c.join(''),text:s.text,phase:0})),end:S}}
 
-// ---- the "box by box" method: first pond, then a pond next to it (never the diagonal one), then the last two.
-// A finished pond is never disturbed (paper, Lemma "Never disturb"); the second pond is whichever neighbour is nearer.
-const BX={key:st=>st.map(p=>p.join('')).join('|'),
-  sw:(st,x,y,[P,Q])=>st.map((p,d)=>{if(d!==x&&d!==y)return p;const r=p.slice();[r[P],r[Q]]=[r[Q],r[P]];return r}),
-  solved:(st,B)=>st.every(p=>p[B]===B),
-  opsFor:free=>{const o=[];for(const [x,y] of [[0,1],[0,2],[1,2]])for(const tt of TS)if(free.includes(tt[0])&&free.includes(tt[1]))o.push([x,y,tt]);return o},
-  // which stage a position is in: si 0 = first pond, 1 = second pond, 2 = last two; keep = finished ponds that stay shut
-  stage:st=>{const F=[0,1,2,3].filter(B=>BX.solved(st,B));
-    if(F.length>=3)return null;
-    if(F.length===0)return {si:0,keep:[],free:[0,1,2,3],cands:[0,1,2,3]};
-    if(F.length===1||F[0]+F[1]===3)return {si:1,keep:[F[0]],free:[0,1,2,3].filter(B=>B!==F[0]),cands:NEI4[F[0]],diag:F.length===2};
-    return {si:2,keep:F,free:[0,1,2,3].filter(B=>!F.includes(B)),cands:null}},
-  // distance (in crossings) to a goal, over every position reachable from st with the given crossings
-  dist:(st,ops,goal)=>{const seen=new Map([[BX.key(st),st]]);let fr=[st];
-    while(fr.length){const nx=[];for(const s of fr)for(const [x,y,tt] of ops){const u=BX.sw(s,x,y,tt),k=BX.key(u);if(!seen.has(k)){seen.set(k,u);nx.push(u)}}fr=nx}
-    const G=[...seen.values()].filter(goal),h=new Map(G.map(s=>[BX.key(s),0]));fr=G;
-    while(fr.length){const nx=[];for(const s of fr)for(const [x,y,tt] of ops){const u=BX.sw(s,x,y,tt),k=BX.key(u);if(!h.has(k)){h.set(k,h.get(BX.key(s))+1);nx.push(u)}}fr=nx}return h}};
+// ---- the "box by box" method, played with the game's real moves (handoff 47).
+// First pond (any), then a pond next to it (never the diagonal one), then the last two.
+// After the first pond, no move takes a frog out of a finished pond (paper, Lemma "Never disturb").
+const BXB={cells:[[0,1,4,5],[2,3,6,7],[8,9,12,13],[10,11,14,15]], // the four 4x4 ponds
+  done:(S,b)=>{const c=BXB.cells[b];return S.c[c[0]]===S.c[c[1]]&&S.c[c[0]]===S.c[c[2]]&&S.c[c[0]]===S.c[c[3]]},
+  fin:S=>[0,1,2,3].filter(b=>BXB.done(S,b)),
+  // breadth-first search over real moves; keep = ponds no frog may leave. Returns every nearest goal position, with its path.
+  search:(S0,keep,goal)=>{const start={S:{g:S0.g,c:S0.c},par:null,m:null};if(goal(start.S))return [start];
+    const seen=new Set([canon4(S0.g,S0.c)]);let fr=[start];const hits=[];
+    while(fr.length&&!hits.length){const nx=[];
+      for(const nd of fr){const ms=allMoves(nd.S,16);ms.sort((x,y)=>(x.mode==='box')-(y.mode==='box')||x.size-y.size);
+        for(const m of ms){const T=after(nd.S,m);
+          if(keep.some(K=>!BXB.done(T,K)||T.c[BXB.cells[K][0]]!==nd.S.c[BXB.cells[K][0]]))continue;
+          const k=canon4(T.g,T.c);if(seen.has(k))continue;seen.add(k);const ch={S:T,par:nd,m};nx.push(ch);if(goal(T))hits.push(ch)}}
+      fr=nx}
+    return hits},
+  path:nd=>{const o=[];for(;nd.par;nd=nd.par)o.push({m:nd.m,before:nd.par.S,after:nd.S});return o.reverse()},
+  // plan from S: list of stages {si,keep,B,steps}. si 0 first pond, 1 second pond, 2 last two, 3 = two diagonal ponds (best move)
+  plan:(S,depth)=>{const F=BXB.fin(S);if(F.length===4)return [];
+    if(F.length===2&&F[0]+F[1]===3){const m=bestMove4(Object.assign({g:S.g,c:S.c},{moveset:'all'})).move,T=after(S,m);
+      return [{si:3,keep:[],B:null,steps:[{m,before:S,after:T}]}].concat(depth>0?BXB.plan(T,depth-1):[])}
+    const si=F.length,keep=F.slice();
+    const goal=si===0?T=>BXB.fin(T).length>0:si===1?T=>NEI4[F[0]].some(B=>BXB.done(T,B)):T=>isSolved(T);
+    const hits=BXB.search(S,keep,goal);if(!hits.length)throw new Error('box plan: stuck');
+    // among the nearest goals take the one with the shortest rest of the plan (a diagonal pair counts as far)
+    let best=null,seen=new Set();
+    for(const h of hits.slice(0,24)){const k=canon4(h.S.g,h.S.c);if(seen.has(k))continue;seen.add(k);
+      const rest=si===2?[]:BXB.plan(h.S,depth),cost=rest.reduce((t,x)=>t+x.steps.length+(x.si===3?10:0),0);
+      if(!best||cost<best.cost)best={h,rest,cost}}
+    const F1=BXB.fin(best.h.S),B=si===2?null:si===0?F1[0]:NEI4[F[0]].find(b=>F1.includes(b));
+    return [{si,keep,B,steps:BXB.path(best.h)}].concat(best.rest)}};
 function boxPlan(S0){
-  let S={g:S0.g.slice(),c:S0.c.slice()};const t=target(S),out=[];
-  const {key,sw,solved}=BX;let rounds=0;
-  for(;;){
-    let st=relState(S);const sg=BX.stage(st);if(!sg||rounds++>6)break;
-    const si=sg.si,ops=BX.opsFor(sg.free);
-    let B0=null,hDone=null;
-    if(si===2)hDone=BX.dist(st,ops,s=>[0,1,2,3].every(B=>solved(s,B)));
-    else for(const B of sg.cands){const h=BX.dist(st,ops,s=>solved(s,B)),v=h.get(key(st));if(v!==undefined&&(!hDone||v<hDone.get(key(st)))){hDone=h;B0=B}}
-    if(!hDone||hDone.get(key(st))===undefined)throw new Error('box plan: no way to finish without disturbing a pond');
-    // two-and-two: the pond's color has two frogs in the pond (its 1 and one more) and the other two together in a free pond next door
-    const where=(s,B)=>[0,1,2].map(d=>s[d].indexOf(B));
-    const twoTwo=s=>{if(si===2)return false;const w=where(s,B0),inB=w.filter(P=>P===B0).length;if(inB!==1)return false;const o=w.filter(P=>P!==B0);return o[0]===o[1]&&NEI4[B0].includes(o[0])&&sg.free.includes(o[0])};
-    const X=si===2?'':CNAME[t[B0]];
-    let first=true,guard=0;
-    while(hDone.get(key(st))>0&&guard++<20){
-      const c0=hDone.get(key(st));let best=null;
-      for(const [x,y,tt] of ops){const u=sw(st,x,y,tt);if(hDone.get(key(u))!==c0-1)continue;
-        const r=opSteps(S,x+2,y+2,tt[0],tt[1],'');if(r&&(!best||r.steps.length<best.steps.length))best={...r,a:x+2,b:y+2,P:tt[0],Q:tt[1]}}
-      if(!best)throw new Error('box plan stuck');
-      const head=!first||si===2?'':`${sg.diag?'These two ponds are across from each other, so one has to be reopened. ':''}<b>${si===0?'First':'Second'} pond: ${BNAME[B0]}, all ${X}.</b> `;
-      const fin=si<2&&c0===1,ready=fin&&twoTwo(st);
-      const what=si===2?'Tidying the last two ponds.':ready?'Two and two is ready: this hop finishes the pond.':fin?'This hop finishes the pond.':`Setting up two and two for ${X}.`;
-      const mode=sideBySide(best.P,best.Q)?'Rows':'Columns',n=best.steps.length;
-      best.steps.forEach((s,k)=>{s.phase=0;s.keep=sg.keep;
-        s.text=(k===0?head:'')+(k<n-1?`${ready?'Two and two is ready.':what} First line the frogs up inside their ponds: swap the ${s.m.a}s and ${s.m.b}s with Boxes (no colors change).`
-          :`${what} Hop the ${best.a}s and ${best.b}s with ${mode}.`)});
-      out.push(...best.steps);S=best.S;st=relState(S);first=false}
-  }
-  if(out.length)out[0].text=`Each pond's color is the color of its 1. `+out[0].text;
-  return {steps:out.map(s=>({map:s.m.map,m:s.m,before:s.before.g.join('')+'|'+s.before.c.join(''),text:s.text,phase:0,keep:s.keep})),end:S}}
+  const stages=BXB.plan({g:S0.g.slice(),c:S0.c.slice()},3),out=[];let end={g:S0.g,c:S0.c};
+  const MODE={row:'Rows',col:'Columns',box:'Boxes'};
+  for(const stg of stages){const n=stg.steps.length,last=stg.steps[n-1].after;
+    const X=stg.B===null?'':CNAME[last.c[BXB.cells[stg.B][0]]];
+    stg.steps.forEach((st,k)=>{
+      const head=k>0?'':stg.si===3?'These two ponds are across from each other, so one has to be reopened. ':stg.si===2?'':`<b>${stg.si===0?'First':'Second'} pond: ${BNAME[stg.B]}, all ${X}.</b> `;
+      const what=stg.si===3?'':stg.si===2?'Tidying the last two ponds. ':k===n-1?'Two and two is ready: this hop finishes the pond. ':`Setting up two and two for ${X}. `;
+      out.push({m:st.m,before:st.before,keep:stg.keep,si:stg.si,text:`${head}${what}Hop the ${st.m.a}s and ${st.m.b}s with ${MODE[st.m.mode]}${st.m.mode==='box'?' (no colors change)':''}.`})});
+    end=last}
+  return {steps:out.map(s=>({map:s.m.map,m:s.m,before:s.before.g.join('')+'|'+s.before.c.join(''),text:s.text,phase:0,keep:s.keep,si:s.si})),end}}
 
 // ---- daily puzzles: the date picks the puzzle, so everyone gets the same three each day
 const TIERS={easy:{name:'Easy',par:[2],walk:2},medium:{name:'Medium',par:[4],walk:5},hard:{name:'Hard',par:[6,7,8],walk:30}};
@@ -864,30 +858,21 @@ if(typeof document==='undefined'){ // self-test under node
     let U={g:S.g,c:S.c,moveset:'all'},k=0;const d=dist4(U);while(!isSolved(U)){U=Object.assign(after(U,bestMove4(U).move),{moveset:'all'});k++}if(k!==d)throw new Error('best')}
    {let L=0,M=0,n=0;for(let t=0;t<25;t++){const S=fresh(12,4,'all');if(isSolved(S))continue;const p=pairsPlan(S);let T={g:S.g,c:S.c};for(const st of p.steps)T=after(T,st.m);if(!isSolved(T))throw new Error('pairs');n++;L+=p.steps.length;M=Math.max(M,p.steps.length)}console.log('pairs method solves',n,'mean',(L/n).toFixed(1),'max',M)}
    console.log('teach solves',ok,'mean',(len/ok).toFixed(1),'max',mx,'; best-move paths optimal')}
-  { // box-by-box (handoff 45): never stuck, never disturbs a finished pond, second pond next door
-    setSize(4);const id=[0,1,2].map(()=>[0,1,2,3]),all=new Map([[BX.key(id),id]]);let fr=[id];const A=BX.opsFor([0,1,2,3]);
-    while(fr.length){const nx=[];for(const s of fr)for(const [x,y,tt] of A){const u=BX.sw(s,x,y,tt),k=BX.key(u);if(!all.has(k)){all.set(k,u);nx.push(u)}}fr=nx}
-    // every reachable color position: its stage can be finished with the allowed crossings only (exhaustive, by stage shape)
-    const memo=new Map(),mx=[0,0,0];let diag=0;
-    for(const st of all.values()){const sg=BX.stage(st);if(!sg){continue}if(sg.diag)diag++;
-      const mk=sg.si+'|'+sg.keep.join('')+'|'+sg.free.join('');let hs=memo.get(mk);
-      if(!hs){const ops=BX.opsFor(sg.free);hs=new Map();
-        const run=(name,goal)=>{const G=[...all.values()].filter(goal),h=new Map(G.map(s=>[BX.key(s),0]));let f=G;
-          while(f.length){const nx=[];for(const s of f)for(const [x,y,tt] of ops){const u=BX.sw(s,x,y,tt),k=BX.key(u);if(!h.has(k)){h.set(k,h.get(BX.key(s))+1);nx.push(u)}}f=nx}hs.set(name,h)};
-        if(sg.si===2)run('all',s=>[0,1,2,3].every(B=>BX.solved(s,B))&&true);else for(const B of sg.cands)run(B,s=>sg.keep.every(K=>BX.solved(s,K))&&BX.solved(s,B));
-        memo.set(mk,hs)}
-      let d=1e9;for(const h of hs.values()){const v=h.get(BX.key(st));if(v!==undefined)d=Math.min(d,v)}
-      if(d>=1e9)throw new Error('box-by-box: stage cannot be finished without disturbing a pond');
-      mx[sg.si]=Math.max(mx[sg.si],d)}
-    if(mx[1]>5||mx[2]>3)throw new Error('box-by-box: stage longer than the paper says '+mx);
-    let n=0,L=0,M=0,M2=0;
-    for(let t=0;t<60;t++){const S=fresh(30,4,'all');if(isSolved(S))continue;const p=boxPlan(S);let T={g:S.g,c:S.c},second=0;
-      for(const st of p.steps){T=after(T,st.m);const tg=target(T);
-        for(const K of st.keep)for(let d=1;d<=4;d++)if(T.c[cellD(T.g,K,d)]!==tg[K])throw new Error('box-by-box: finished pond disturbed');
-        if(/lend|borrow/.test(st.text))throw new Error('box-by-box: borrow text');
-        if(st.keep.length===1&&st.m.mode!=='box')second++}
-      if(!isSolved(T))throw new Error('box-by-box: not solved');n++;L+=p.steps.length;M=Math.max(M,p.steps.length);M2=Math.max(M2,second)}
-    console.log('box-by-box: color positions',all.size,'two-diagonal positions',diag,'max crossings per stage',mx.join('/'),'; plans',n,'mean steps',(L/n).toFixed(1),'max',M,'max second-pond crossings',M2)}
+  { // box-by-box on real moves (handoffs 45, 47): stage lengths, never disturbs a finished pond, diagonal message
+    setSize(4);const NP=typeof process!=='undefined'&&process.env.BOXPLANS?+process.env.BOXPLANS:300;
+    let n=0,L=0,M=0;const mx=[0,0,0],hist={};
+    for(let t=0;t<NP;t++){const S=fresh(30,4,'all');if(isSolved(S))continue;const p=boxPlan(S);let T={g:S.g,c:S.c};const len=[0,0,0,0];
+      for(const st of p.steps){const col=st.keep.map(K=>T.c[BXB.cells[K][0]]);T=after(T,st.m);len[st.si]++;
+        st.keep.forEach((K,j)=>{if(!BXB.done(T,K)||T.c[BXB.cells[K][0]]!==col[j])throw new Error('box-by-box: finished pond disturbed')})}
+      if(!isSolved(T))throw new Error('box-by-box: not solved');
+      if(len[3])continue; // started with two diagonal ponds
+      if(len[0]>4||len[1]>5||len[2]>3||p.steps.length>12)throw new Error('box-by-box: stage too long '+len);
+      for(let j=0;j<3;j++)mx[j]=Math.max(mx[j],len[j]);n++;L+=p.steps.length;M=Math.max(M,p.steps.length);hist[p.steps.length]=(hist[p.steps.length]||0)+1}
+    // two diagonal ponds finished: the message appears, and the plan still solves
+    {let S=null;for(let t=0;t<4000&&!S;t++){const U=fresh(30,4,'all'),F=BXB.fin(U);if(F.length===2&&F[0]+F[1]===3)S=U}
+      if(S){const p=boxPlan(S);if(!/across from each other/.test(p.steps[0].text))throw new Error('box-by-box: no diagonal message');let T={g:S.g,c:S.c};for(const st of p.steps)T=after(T,st.m);if(!isSolved(T))throw new Error('box-by-box: diagonal not solved')}
+      console.log('box-by-box: diagonal case',S?'checked':'not sampled')}
+    console.log('box-by-box (real moves): plans',n,'mean',(L/n).toFixed(2),'max',M,'stage maxima',mx.join('/'),'lengths',JSON.stringify(hist))}
   {const k='2026-12-14';for(const t of ['easy','medium','hard']){const a=dailyState(t,k),b=dailyState(t,k);if(a.g.join()!==b.g.join()||a.c.join()!==b.c.join())throw new Error('daily not repeatable');if(!TIERS[t].par.includes(a.daily.par))throw new Error('daily par');console.log('daily',t,'par',a.daily.par)}}
   { // link duels (handoff 20 §4): round-trip, reshuffle determinism, length, challenges, stats, retention
     const assert=(c,m)=>{if(!c)throw new Error(m)};
