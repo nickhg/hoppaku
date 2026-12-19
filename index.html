@@ -310,7 +310,14 @@ details p{margin:8px 0 0;max-width:62ch}
   <p><strong>How a move works.</strong> Tap a tile, then a tile showing a different number. The game finds the closed set of those two numbers around your first tile, where every row, column and box it touches holds one of each, and swaps them across the whole set &mdash; so the frogs that must hop to keep the board a valid Sudoku do, and lazy frogs stay put. One move is one closed set; a separate closed set of the same two numbers elsewhere is a move of its own. The tiles can move along rows, along columns, or within boxes; only rows and columns carry colors into another box.</p>
   <p><strong>Solo.</strong> Make every box a single color; which color goes in which box is up to you. On 6 × 6 and 9 × 9, Suggest picks a move for you and shows it without making it; when no single move gains anything, it retraces the path back to the start.</p>
   <p><strong>Best move and Teach me (4 × 4).</strong> The game knows the exact distance to solved from every 4 × 4 position, and no position is more than 8 moves away. Best move shows a move that gets one step closer, and how many are left. Teach me plays a method a person can follow instead, explaining each step and moving on to the next one after each trade; press Stop teaching in the menu to play on your own. Each box's color is the color of its 1. A crossing of numbers a and b between two side-by-side boxes moves only four tiles when a and b are one above the other in both boxes (side by side, for boxes one above the other). When they are not, a set-up trade with Boxes rearranges tiles inside their boxes without changing any colors.</p>
-  <p><strong>Teaching methods.</strong> <em>Box by box</em> (the default) finishes one box at a time: the top-left first, then the top-right without touching the first, then the bottom two together. The trick for each box is <em>two and two</em>: get two frogs of the box's color in the box and the other two together in the box next door; then one crossing brings both home. <em>1, 2, 3, 4</em> fixes the 2s, then the 3s, then the 4s, and the 4s need a dance that borrows the 2s and 3s and gives them back.</p>
+  <p><strong>How to solve it</strong> (this is <em>Box by box</em>, the method Teach me uses by default).</p>
+  <ol>
+    <li><strong>First pond.</strong> Pick a color. Get two of it into one pond and the other two into the pond next door. One hop then finishes the pond.</li>
+    <li><strong>Second pond.</strong> Do the same again in a pond <em>next to</em> your finished one. Not the one diagonally across: that one can be finished, but then you are stuck. Aim for two and two. Three and one looks closer but isn't.</li>
+    <li><strong>Last two ponds.</strong> They sort themselves out in three hops or fewer.</li>
+  </ol>
+  <p>A finished pond never has to be broken. If a hop would pull a frog out of it, look for another hop.</p>
+  <p><strong>Other teaching methods.</strong> <em>1, 2, 3, 4</em> fixes the 2s, then the 3s, then the 4s, and the 4s need a dance that borrows the 2s and 3s and gives them back.</p>
   <p><strong>Pairs</strong> is a third teaching method, and roughly twice as quick. Phase 1 fixes the 2s and, at the same time, makes each box's 3 and 4 the same color. Phase 2 moves the matched 3-4 pairs home together, so the 4s never need a dance. Phase 2 is easy to do yourself. For phase 1 the game still plans the crossings for you; we are looking for a simple rule a person can follow.</p>
   <p><strong>Rows v columns.</strong> Two players, two moves per turn, fifteen turns each, moves of at most 8 tiles. A row that becomes one color from end to end is a point for Rows, a column a point for Columns, and a one-color block is 2 points for whoever completes it. After any score the board celebrates, then the colors are reshuffled, and a fresh shuffle never leaves anything that a single move could complete. The number in brackets is progress, the biggest one-color group in each of that side's lines added up; it settles a game that ends level. A move may not bring back a position seen since the last shuffle.</p>
   <p><strong>Boxes v lines.</strong> An older duel: Boxes scores the biggest one-color group in each box, Lines the number of different colors in each row and column, halved, both counted from the start, over ten turns each.</p>
@@ -724,50 +731,54 @@ function pairsPlan(S0){
   if(out.length)out[0].text=`Box colors come from the 1s: ${[0,1,2,3].map(b=>BNAME[b]+' '+CNAME[t[b]]).join(', ')}. In this method, phase 1 fixes the 2s and, at the same time, makes each box's 3 and 4 the same color. Then in phase 2 the matched 3-4 pairs travel home together, so the 4s never need a dance. `+out[0].text;
   return {steps:out.map(s=>({map:s.m.map,m:s.m,before:s.before.g.join('')+'|'+s.before.c.join(''),text:s.text,phase:0})),end:S}}
 
-// ---- the "box by box" method: finish one pond, then the next, never disturbing a finished pond
+// ---- the "box by box" method: first pond, then a pond next to it (never the diagonal one), then the last two.
+// A finished pond is never disturbed (paper, Lemma "Never disturb"); the second pond is whichever neighbour is nearer.
+const BX={key:st=>st.map(p=>p.join('')).join('|'),
+  sw:(st,x,y,[P,Q])=>st.map((p,d)=>{if(d!==x&&d!==y)return p;const r=p.slice();[r[P],r[Q]]=[r[Q],r[P]];return r}),
+  solved:(st,B)=>st.every(p=>p[B]===B),
+  opsFor:free=>{const o=[];for(const [x,y] of [[0,1],[0,2],[1,2]])for(const tt of TS)if(free.includes(tt[0])&&free.includes(tt[1]))o.push([x,y,tt]);return o},
+  // which stage a position is in: si 0 = first pond, 1 = second pond, 2 = last two; keep = finished ponds that stay shut
+  stage:st=>{const F=[0,1,2,3].filter(B=>BX.solved(st,B));
+    if(F.length>=3)return null;
+    if(F.length===0)return {si:0,keep:[],free:[0,1,2,3],cands:[0,1,2,3]};
+    if(F.length===1||F[0]+F[1]===3)return {si:1,keep:[F[0]],free:[0,1,2,3].filter(B=>B!==F[0]),cands:NEI4[F[0]],diag:F.length===2};
+    return {si:2,keep:F,free:[0,1,2,3].filter(B=>!F.includes(B)),cands:null}},
+  // distance (in crossings) to a goal, over every position reachable from st with the given crossings
+  dist:(st,ops,goal)=>{const seen=new Map([[BX.key(st),st]]);let fr=[st];
+    while(fr.length){const nx=[];for(const s of fr)for(const [x,y,tt] of ops){const u=BX.sw(s,x,y,tt),k=BX.key(u);if(!seen.has(k)){seen.set(k,u);nx.push(u)}}fr=nx}
+    const G=[...seen.values()].filter(goal),h=new Map(G.map(s=>[BX.key(s),0]));fr=G;
+    while(fr.length){const nx=[];for(const s of fr)for(const [x,y,tt] of ops){const u=BX.sw(s,x,y,tt),k=BX.key(u);if(!h.has(k)){h.set(k,h.get(BX.key(s))+1);nx.push(u)}}fr=nx}return h}};
 function boxPlan(S0){
   let S={g:S0.g.slice(),c:S0.c.slice()};const t=target(S),out=[];
-  const key=st=>st.map(p=>p.join('')).join('|');
-  const sw=(st,x,y,[P,Q])=>st.map((p,d)=>{if(d!==x&&d!==y)return p;const r=p.slice();[r[P],r[Q]]=[r[Q],r[P]];return r});
-  const solvedBox=(st,B)=>st.every(p=>p[B]===B);
-  const stages=[{boxes:[0],free:[0,1,2,3],name:`the ${BNAME[0]} pond`},{boxes:[0,1],free:[1,2,3],name:`the ${BNAME[1]} pond`},{boxes:[0,1,2,3],free:[2,3],name:'the two bottom ponds'}];
-  const opsFor=free=>{const o=[];for(const [x,y] of [[0,1],[0,2],[1,2]])for(const tt of TS)if(free.includes(tt[0])&&free.includes(tt[1]))o.push([x,y,tt]);return o};
-  stages.forEach((stg,si)=>{
-    let st=relState(S);if(stg.boxes.every(B=>solvedBox(st,B)))return;
-    let ops=opsFor(stg.free),borrowed=false;
-    const reach=o=>{const seen=new Map([[key(st),st]]);let fr=[st];while(fr.length){const nx=[];for(const s of fr)for(const [x,y,tt] of o){const u=sw(s,x,y,tt),k=key(u);if(!seen.has(k)){seen.set(k,u);nx.push(u)}}fr=nx}return seen};
-    const B0=stg.boxes[stg.boxes.length-1];
-    const done=s=>stg.boxes.every(B=>solvedBox(s,B));
-    // two-and-two: the pond's color has two frogs in the pond (its 1 and one more) and the other two together in a free neighbouring pond
+  const {key,sw,solved}=BX;let rounds=0;
+  for(;;){
+    let st=relState(S);const sg=BX.stage(st);if(!sg||rounds++>6)break;
+    const si=sg.si,ops=BX.opsFor(sg.free);
+    let B0=null,hDone=null;
+    if(si===2)hDone=BX.dist(st,ops,s=>[0,1,2,3].every(B=>solved(s,B)));
+    else for(const B of sg.cands){const h=BX.dist(st,ops,s=>solved(s,B)),v=h.get(key(st));if(v!==undefined&&(!hDone||v<hDone.get(key(st)))){hDone=h;B0=B}}
+    if(!hDone||hDone.get(key(st))===undefined)throw new Error('box plan: no way to finish without disturbing a pond');
+    // two-and-two: the pond's color has two frogs in the pond (its 1 and one more) and the other two together in a free pond next door
     const where=(s,B)=>[0,1,2].map(d=>s[d].indexOf(B));
-    const twoTwo=s=>{if(si===2)return false;const w=where(s,B0),inB=w.filter(P=>P===B0).length;if(inB!==1)return false;const out=w.filter(P=>P!==B0);return out[0]===out[1]&&NEI4[B0].includes(out[0])&&stg.free.includes(out[0])};
-    let R=reach(ops);if(![...R.values()].some(done)){ops=opsFor([0,1,2,3]);borrowed=true;R=reach(ops)}
-    const dist=goal=>{const G=[...R.values()].filter(goal),h=new Map(G.map(s=>[key(s),0]));let fr=G;
-      while(fr.length){const nx=[];for(const s of fr)for(const [x,y,tt] of ops){const u=sw(s,x,y,tt),k=key(u);if(!h.has(k)){h.set(k,h.get(key(s))+1);nx.push(u)}}fr=nx}return h};
-    const hDone=dist(done),hTT=dist(s=>done(s)||twoTwo(s));
-    const colors=stg.boxes.filter(B=>!solvedBox(st,B)).map(B=>`${BNAME[B]} ${CNAME[t[B]]}`).join(', ');
+    const twoTwo=s=>{if(si===2)return false;const w=where(s,B0),inB=w.filter(P=>P===B0).length;if(inB!==1)return false;const o=w.filter(P=>P!==B0);return o[0]===o[1]&&NEI4[B0].includes(o[0])&&sg.free.includes(o[0])};
+    const X=si===2?'':CNAME[t[B0]];
     let first=true,guard=0;
-    // phase 1: reach two-and-two (if that is on the way); phase 2: finish the pond
-    let phaseTT=si<2&&!twoTwo(st)&&hTT.get(key(st))+1<=hDone.get(key(st))&&hTT.get(key(st))>0;
     while(hDone.get(key(st))>0&&guard++<20){
-      if(phaseTT&&(twoTwo(st)||done(st)))phaseTT=false;
-      const h=phaseTT?hTT:hDone;
-      const c0=h.get(key(st));let best=null;
-      for(const [x,y,tt] of ops){const u=sw(st,x,y,tt);if(h.get(key(u))!==c0-1)continue;
+      const c0=hDone.get(key(st));let best=null;
+      for(const [x,y,tt] of ops){const u=sw(st,x,y,tt);if(hDone.get(key(u))!==c0-1)continue;
         const r=opSteps(S,x+2,y+2,tt[0],tt[1],'');if(r&&(!best||r.steps.length<best.steps.length))best={...r,a:x+2,b:y+2,P:tt[0],Q:tt[1]}}
       if(!best)throw new Error('box plan stuck');
-      const e=effects(S,best.S);
-      const X=CNAME[t[B0]],isTT=phaseTT;
-      const head=first?`<b>Stage ${si+1} of 3: ${si===2?'finish the two bottom ponds together':'make '+stg.name+' all '+X}</b> (each pond's color is the color of its 1). ${si<2?`The trick: get <i>two and two</i>, two ${X} frogs in this pond and the other two ${X} frogs together in the pond next door. Then one crossing finishes the pond. `:''}${si>0&&!borrowed?`The finished ${si===1?'pond is':'ponds are'} never touched. `:''}${borrowed?'This time the finished pond has to lend a frog for a moment. ':''}`:'';
-      const ttNow=si<2&&twoTwo(st)&&!isTT?`<b>Two and two!</b> The other two ${X} frogs are together next door, so this crossing brings them both home. `:'';
-      const goalTxt=isTT?`${c0} ${c0===1?'crossing':'crossings'} to two and two.`:`${c0} ${c0===1?'crossing':'crossings'} to go in this stage.`;
-      const why=`${head}${ttNow}${goalTxt} This one swaps the ${best.a}s and ${best.b}s between ${bn(S,best.P)} and ${bn(S,best.Q)}: ${e.out.length?e.out.join(', '):'setting things up'}${e.bad.length?'; '+e.bad.join(', '):''}.`;
-      best.steps.forEach(s=>{s.text=why+' '+s.text.replace(/\s*$/,'');s.phase=0});
-      best.steps[best.steps.length-1].text=`<b>Crossing</b> (${sideBySide(best.P,best.Q)?'Rows':'Columns'}). `+why;
+      const head=!first||si===2?'':`${sg.diag?'These two ponds are across from each other, so one has to be reopened. ':''}<b>${si===0?'First':'Second'} pond: ${BNAME[B0]}, all ${X}.</b> `;
+      const fin=si<2&&c0===1,ready=fin&&twoTwo(st);
+      const what=si===2?'Tidying the last two ponds.':ready?'Two and two is ready: this hop finishes the pond.':fin?'This hop finishes the pond.':`Setting up two and two for ${X}.`;
+      const mode=sideBySide(best.P,best.Q)?'Rows':'Columns',n=best.steps.length;
+      best.steps.forEach((s,k)=>{s.phase=0;s.keep=sg.keep;
+        s.text=(k===0?head:'')+(k<n-1?`${ready?'Two and two is ready.':what} First line the frogs up inside their ponds: swap the ${s.m.a}s and ${s.m.b}s with Boxes (no colors change).`
+          :`${what} Hop the ${best.a}s and ${best.b}s with ${mode}.`)});
       out.push(...best.steps);S=best.S;st=relState(S);first=false}
-  });
-  if(out.length)out[0].text=`Box colors come from the 1s. This method finishes one pond at a time: first the top-left, then the top-right, then the bottom two together. `+out[0].text;
-  return {steps:out.map(s=>({map:s.m.map,m:s.m,before:s.before.g.join('')+'|'+s.before.c.join(''),text:s.text,phase:0})),end:S}}
+  }
+  if(out.length)out[0].text=`Each pond's color is the color of its 1. `+out[0].text;
+  return {steps:out.map(s=>({map:s.m.map,m:s.m,before:s.before.g.join('')+'|'+s.before.c.join(''),text:s.text,phase:0,keep:s.keep})),end:S}}
 
 // ---- daily puzzles: the date picks the puzzle, so everyone gets the same three each day
 const TIERS={easy:{name:'Easy',par:[2],walk:2},medium:{name:'Medium',par:[4],walk:5},hard:{name:'Hard',par:[6,7,8],walk:30}};
@@ -853,6 +864,30 @@ if(typeof document==='undefined'){ // self-test under node
     let U={g:S.g,c:S.c,moveset:'all'},k=0;const d=dist4(U);while(!isSolved(U)){U=Object.assign(after(U,bestMove4(U).move),{moveset:'all'});k++}if(k!==d)throw new Error('best')}
    {let L=0,M=0,n=0;for(let t=0;t<25;t++){const S=fresh(12,4,'all');if(isSolved(S))continue;const p=pairsPlan(S);let T={g:S.g,c:S.c};for(const st of p.steps)T=after(T,st.m);if(!isSolved(T))throw new Error('pairs');n++;L+=p.steps.length;M=Math.max(M,p.steps.length)}console.log('pairs method solves',n,'mean',(L/n).toFixed(1),'max',M)}
    console.log('teach solves',ok,'mean',(len/ok).toFixed(1),'max',mx,'; best-move paths optimal')}
+  { // box-by-box (handoff 45): never stuck, never disturbs a finished pond, second pond next door
+    setSize(4);const id=[0,1,2].map(()=>[0,1,2,3]),all=new Map([[BX.key(id),id]]);let fr=[id];const A=BX.opsFor([0,1,2,3]);
+    while(fr.length){const nx=[];for(const s of fr)for(const [x,y,tt] of A){const u=BX.sw(s,x,y,tt),k=BX.key(u);if(!all.has(k)){all.set(k,u);nx.push(u)}}fr=nx}
+    // every reachable color position: its stage can be finished with the allowed crossings only (exhaustive, by stage shape)
+    const memo=new Map(),mx=[0,0,0];let diag=0;
+    for(const st of all.values()){const sg=BX.stage(st);if(!sg){continue}if(sg.diag)diag++;
+      const mk=sg.si+'|'+sg.keep.join('')+'|'+sg.free.join('');let hs=memo.get(mk);
+      if(!hs){const ops=BX.opsFor(sg.free);hs=new Map();
+        const run=(name,goal)=>{const G=[...all.values()].filter(goal),h=new Map(G.map(s=>[BX.key(s),0]));let f=G;
+          while(f.length){const nx=[];for(const s of f)for(const [x,y,tt] of ops){const u=BX.sw(s,x,y,tt),k=BX.key(u);if(!h.has(k)){h.set(k,h.get(BX.key(s))+1);nx.push(u)}}f=nx}hs.set(name,h)};
+        if(sg.si===2)run('all',s=>[0,1,2,3].every(B=>BX.solved(s,B))&&true);else for(const B of sg.cands)run(B,s=>sg.keep.every(K=>BX.solved(s,K))&&BX.solved(s,B));
+        memo.set(mk,hs)}
+      let d=1e9;for(const h of hs.values()){const v=h.get(BX.key(st));if(v!==undefined)d=Math.min(d,v)}
+      if(d>=1e9)throw new Error('box-by-box: stage cannot be finished without disturbing a pond');
+      mx[sg.si]=Math.max(mx[sg.si],d)}
+    if(mx[1]>5||mx[2]>3)throw new Error('box-by-box: stage longer than the paper says '+mx);
+    let n=0,L=0,M=0,M2=0;
+    for(let t=0;t<60;t++){const S=fresh(30,4,'all');if(isSolved(S))continue;const p=boxPlan(S);let T={g:S.g,c:S.c},second=0;
+      for(const st of p.steps){T=after(T,st.m);const tg=target(T);
+        for(const K of st.keep)for(let d=1;d<=4;d++)if(T.c[cellD(T.g,K,d)]!==tg[K])throw new Error('box-by-box: finished pond disturbed');
+        if(/lend|borrow/.test(st.text))throw new Error('box-by-box: borrow text');
+        if(st.keep.length===1&&st.m.mode!=='box')second++}
+      if(!isSolved(T))throw new Error('box-by-box: not solved');n++;L+=p.steps.length;M=Math.max(M,p.steps.length);M2=Math.max(M2,second)}
+    console.log('box-by-box: color positions',all.size,'two-diagonal positions',diag,'max crossings per stage',mx.join('/'),'; plans',n,'mean steps',(L/n).toFixed(1),'max',M,'max second-pond crossings',M2)}
   {const k='2026-12-14';for(const t of ['easy','medium','hard']){const a=dailyState(t,k),b=dailyState(t,k);if(a.g.join()!==b.g.join()||a.c.join()!==b.c.join())throw new Error('daily not repeatable');if(!TIERS[t].par.includes(a.daily.par))throw new Error('daily par');console.log('daily',t,'par',a.daily.par)}}
   { // link duels (handoff 20 §4): round-trip, reshuffle determinism, length, challenges, stats, retention
     const assert=(c,m)=>{if(!c)throw new Error(m)};
