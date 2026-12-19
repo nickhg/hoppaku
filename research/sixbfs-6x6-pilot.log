@@ -1,0 +1,9 @@
+RUN N=6 box 2x3 [both-extreme] maxdepth 99 cap 2300000000
+LEVEL 0 size 2880 cum 2880 visited 2880 sec 0.1 states/sec 33213
+LEVEL 1 size 92160 cum 95040 visited 95040 sec 0.2 states/sec 633136
+LEVEL 2 size 2057568 cum 2152608 visited 2152608 sec 2.1 states/sec 1021657
+LEVEL 3 size 41546208 cum 43698816 visited 43698816 sec 73.9 states/sec 591582
+LEVEL 4 size 756400032 cum 800098848 visited 800098848 sec 2013.6 states/sec 397354
+PARTIAL LEVEL 5 size 1499901152 cum 2300000000 visited 2300000000 sec 6414.4 states/sec 358570
+STOP: RAM cap reached during level 5 (level is a lower bound)
+DONE visited 2300000000

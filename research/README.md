@@ -27,9 +27,28 @@ check4.cpp enumerates the first-row-normalized digit grids and performs multi-so
 
 The two-and-two lemma also has an elementary proof: in rows/columns mode, the boxes within a band/stack are paired by a permutation on two boxes. If a box exchanges tiles with another box, both selected-symbol tiles must enter from that partner. If they both have the final colour, neither selected-symbol tile could already have that colour in the recipient (uniqueness of each colour for each symbol globally). Thus the recipient had exactly two correct colours. If no tile enters from another box, monochromatic status is unchanged.
 
+## 6x6 God's-number pilot (naive engine)
+sixbfs.cpp is a box-parameterized generalization of the 4x4 free-goal engine in check4.cpp:
+`-DNN -DPP -DQQ` set the board size and box shape, so `-DNN=4 -DPP=2 -DQQ=2` is a gate that
+must reproduce the 4x4 free-goal count and histogram, and `-DNN=6 -DPP=2 -DQQ=3` is the 6x6
+search. It is a hash-set breadth-first search over canonical classes (first row fixed, colors
+relabeled), with a per-level checkpoint and a RAM-cap guard so it stops cleanly with a partial
+level rather than crashing. It is the naive pilot engine only: it stores a 216-bit packed board
+per visited state (~188 bytes/state in the hash map) and runs on one thread, so it is memory
+bound and does not scale to a full 6x6 God's number.
+
+sixbfs-6x6-pilot.log records one capped run of the smallest (both-extreme) 6x6 type on a 495 GB
+cloud instance: level sizes 2,880; 92,160; 2,057,568; 41,546,208; 756,400,032 at distances 0-4
+(all four symmetric components together), then a partial level 5 at a 2.3-billion-state cap. The
+frontier is still growing by a factor of about 18 per level at distance 4, so a complete search
+needs a reduced index (bits per state, one component, more positional symmetry) and an
+external-memory frontier, not a larger machine.
+
 ## Reproduce
 C++17 compiler, Python 3 standard library. Run:
   g++ -O3 -std=c++17 check6.cpp -o check6 && ./check6
   g++ -O3 -std=c++17 check4.cpp -o check4 && ./check4 && ./check4 fixed
+  g++ -O3 -std=c++17 -DNN=4 -DPP=2 -DQQ=2 sixbfs.cpp -o bfs4 && ./bfs4   # 4x4 gate: 82,944
+  g++ -O3 -std=c++17 -DNN=6 -DPP=2 -DQQ=3 sixbfs.cpp -o bfs6 && ./bfs6 99 ex <cap>
   python verify9.py
 Logs are included. The 6x6 verifier additionally checks constancy of the parity and ternary invariant at each enumerated component vertex. The 9x9 witness verification is finite and directly reproducible, not a statistical estimate. These checks use the independently interpreted move rules of the draft, and band-move claims are unverified.
