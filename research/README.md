@@ -52,3 +52,23 @@ C++17 compiler, Python 3 standard library. Run:
   g++ -O3 -std=c++17 -DNN=6 -DPP=2 -DQQ=3 sixbfs.cpp -o bfs6 && ./bfs6 99 ex <cap>
   python verify9.py
 Logs are included. The 6x6 verifier additionally checks constancy of the parity and ternary invariant at each enumerated component vertex. The 9x9 witness verification is finite and directly reproducible, not a statistical estimate. These checks use the independently interpreted move rules of the draft, and band-move claims are unverified.
+
+## Additions, 19 December 2026
+The code and data in this folder are under the MIT license (see LICENSE).
+
+### Trade-isolated 9x9 grids in mixed profiles (Proposition 3)
+- `frozen_mixed_239.txt`: 239 isolated grids found by search; `hits9.txt`: 9 more found by sampling. 248 distinct first-row-normalized grids in 229 mixed profiles.
+- `hunt2.cpp`: the search (blank two or three symbols, refill, anneal on the number of fully entwined pairs).
+- `verify_frozen.py` and `indep_verify.py`: two independent checkers (validity, profile, all 36 pairs a single 18-cell component). `python3 indep_verify.py frozen_mixed_239.txt`.
+- `witness.py`, `nonisolated_witnesses.txt`: for each of the 229 profiles, a grid with the same profile that has a proper trade. `witness.py` imports `indep_verify.py`.
+- `sampler.cpp`: the sampling estimate. First row fixed, the rest filled by randomized backtracking, which is not exactly uniform. `g++ -O3 -fopenmp sampler.cpp -o sampler && ./sampler 100000000 8` gave 9 isolated grids in 10^8.
+
+### 4x4 solving-method lemmas
+- `grid_diameter4.py`, `diam4.py`: two independent computations of the trade graph on the 288 grids (diameter 5, every eccentricity 5; 96 grids of degree 10 and 192 of degree 8).
+- `never_disturb4.py`, `nd4.py`: two independent computations for the never-disturb lemma (Lemma 3).
+- `nd4_staged.py`: stage-greedy box-by-box bounds on the 82,944 classes; reproduces 4/6/3 and 13/10, and gives 4/5/3 and 11/9 when the second box is the nearer adjacent one. Reads `nd4.py` from the same folder.
+- `greedy4.c`, `moves_4x4.txt`: worst case of the greedy two-phase picture method (13 with favorable ties, 15 with unfavorable). `gcc -O2 greedy4.c -o greedy4 && ./greedy4 moves_4x4.txt`; about 500 MB of memory. The file header comment describes the picture-goal program it was adapted from.
+
+### 6x6
+- `lemma6.py`: box permutations of every trade of all 39,168 first-row-normalized grids (Rows mode: band swaps; Columns mode in an extreme stack: trivial or a 3-cycle).
+- `stage.cpp`: one-color projection lower bound and staged upper bound. `g++ -O3 -fopenmp -DNN=6 -DPP=2 -DQQ=3 stage.cpp -o stage6 && ./stage6 720` (then `2592`).
