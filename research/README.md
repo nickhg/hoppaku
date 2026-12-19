@@ -72,3 +72,8 @@ The code and data in this folder are under the MIT license (see LICENSE).
 ### 6x6
 - `lemma6.py`: box permutations of every trade of all 39,168 first-row-normalized grids (Rows mode: band swaps; Columns mode in an extreme stack: trivial or a 3-cycle).
 - `stage.cpp`: one-color projection lower bound and staged upper bound. `g++ -O3 -fopenmp -DNN=6 -DPP=2 -DQQ=3 stage.cpp -o stage6 && ./stage6 720` (then `2592`).
+
+### Extreme stratum (Theorem 5)
+- `extreme.cpp`: breadth-first search over the whole all-even stratum in the table decomposition. `g++ -O2 -std=c++17 extreme.cpp -o extreme && ./extreme` prints `total 15966720 components 23329 isolated 23328 largest 15943392` in a few seconds (about 300 MB of memory). This file was rewritten on 19 December 2026; the 18 December original was not kept.
+- `mycount.py` (needs numpy): the census, prints `census 15966720`.
+- `iso.c` with `tabs.h`: the isolated count by a separate program, prints `total 15966720 isolated 23328`. `gcc -O2 iso.c -o iso && ./iso`.
