@@ -193,6 +193,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
   <button class="btn" id="fwd" hidden>Forward &#9654;</button>
   <button class="btn" id="newduel" hidden>New duel</button>
   <button class="btn primary" id="send" hidden>Send move</button>
+  <button id="suggest" hidden></button>
 </div>
 <div id="rules" hidden>
  <div class="sheet" role="dialog" aria-label="Rules">
@@ -213,7 +214,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
   <p><strong>Tutorial and sharing.</strong> The first time you open the game, a short tutorial walks you through a two-move puzzle; you can replay it from <strong>Daily</strong>. After a daily puzzle, Share (also in Daily) copies your results for the day, ready to paste.</p>
   <p><strong>Color-blind markings.</strong> Turn these on in the menu and every frog also carries a shape for its color (circle, triangle, square, diamond and so on), so you can match families without relying on color.</p>
   <p><strong>Undo, Redo, New Puzzle.</strong> Undo and Redo step back and forward through your moves. New Puzzle deals a fresh board. The frogs jump to their places each time; you can turn that off in the menu.</p>
-  <p><strong>Want a hint?</strong> <strong>Hint</strong> (the button at the top) offers three on 4 &times; 4: <em>Help me (simple)</em> and <em>Help me (intermediate)</em> walk you through a method you can learn, one move after another, saying which pond and color each move is for, and <em>Best move</em> shows a move that gets you one step closer to solved. In the menu, <em>Teach me</em> keeps going, one move after another.</p>
+  <p><strong>Want a hint?</strong> <strong>Hint</strong> (the button at the top) offers three on 4 &times; 4: <em>Help me (simple)</em> and <em>Help me (intermediate)</em> walk you through a method you can learn, one move after another, saying which pond and color each move is for, and <em>Best move</em> shows a move that gets you one step closer to solved. </p>
  </div>
 </div>
 <div id="puzzles" hidden>
@@ -239,11 +240,11 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
   <div id="hint-note" style="line-height:1.5;color:var(--mute);font-size:14.5px">
    <p style="margin:0 0 6px"><strong>Help me</strong> walks you through the solution, one hop after another, following this plan:</p>
    <p style="margin:0 0 2px"><strong>1. Finish a first pond.</strong></p>
-   <p style="margin:0 0 2px;padding-left:18px">1a. Get two frogs of one color in it and two in another pond.<br>1b. Line them up and trade them together.</p>
+   <p style="margin:0 0 2px;padding-left:18px">1a. Break up a three, if there is one.<br>1b. Get two frogs of one color in it and two in another pond.<br>1c. Line them up and trade them together.</p>
    <p style="margin:0 0 2px"><strong>2. Finish a pond touching the first.</strong></p>
    <p style="margin:0 0 2px;padding-left:18px">2a. Break up a three, if there is one.<br>2b. Get two and two.<br>2c. Line them up and trade them together.</p>
    <p style="margin:0 0 6px"><strong>3. Finish the last two ponds.</strong></p>
-   <p style="margin:0 0 6px">Each step names the pond and the color it is working on, and says why the hop helps. Simple uses only small trades; intermediate also uses diagonal partners.</p>
+   <p style="margin:0 0 6px">Each step names the pond and the color it is heading for, and says what the hop does. Simple uses only small trades; intermediate also uses diagonal partners.</p>
    <p style="margin:0"><strong>Best move</strong> shows one hop that gets you one step closer to solved, and how many moves are left.</p>
   </div>
   <p id="hint-big" hidden style="margin:0;line-height:1.5;color:var(--mute);font-size:14.5px">Hints are for the 4&nbsp;&times;&nbsp;4 game. Nobody knows the best moves here yet.</p>
@@ -253,22 +254,11 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
  <div class="sheet" role="dialog" aria-label="Menu">
   <div class="menuhead"><strong>Menu</strong><button id="menu-close" aria-label="Close menu">&#10005;</button></div>
   <div class="row">
-    <button class="btn" id="suggest">Best move</button>
-    <button class="btn" id="teach">Teach me</button>
     <button class="btn" id="rules-btn">Rules</button>
   </div>
-<div class="row" id="methrow">
-  <span class="label">Teach me uses</span>
-  <div class="seg" role="group" aria-label="Teaching method">
-    <button id="meth-box" aria-pressed="true">Three stages</button>
-    <button id="meth-pair">Pairs</button>
-    <button id="meth-v1">1, 2, 3, 4</button>
-  </div>
-</div>
 <div class="row" id="playrow">
   <div class="seg" role="group" aria-label="Game">
     <button id="play-solo">Solo</button>
-    <button id="play-duel">Boxes v lines</button>
     <button id="play-rc">Rows v columns</button>
   </div>
 </div>
@@ -284,15 +274,6 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
   <div id="ongoing" style="width:100%;display:flex;flex-direction:column;gap:6px"></div>
 </div>
 
-<div class="row" id="scrrow">
-  <span class="label" id="scrlabel">Scramble with this many trades</span>
-  <div class="seg" id="scrseg" role="group" aria-labelledby="scrlabel">
-    <button id="scr-2">2</button>
-    <button id="scr-5">5</button>
-    <button id="scr-12">12</button>
-  </div>
-  <button class="btn" id="newgrid" style="flex:0 0 auto;padding:12px 14px">New grid</button>
-</div>
 <div class="row">
   <span class="label" id="sizelabel">Board (6 × 6 and 9 × 9 are experimental)</span>
   <div class="seg" role="group" aria-labelledby="sizelabel">
@@ -323,7 +304,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
   </div>
 </div>
 <div class="row">
-  <span class="label" id="statslabel">Anonymous stats (no cookies, no IDs)</span>
+  <span class="label" id="statslabel">Allow anonymous usage stats (no cookies, no IDs)</span>
   <div class="seg" role="group" aria-labelledby="statslabel">
     <button id="stat-off">Off</button>
     <button id="stat-on">On</button>
@@ -338,10 +319,10 @@ details p{margin:8px 0 0;max-width:62ch}
 <details>
   <summary>How it works</summary>
   <p>The tiles start sorted, one color to a box, and get scrambled. Every move keeps the grid a valid Sudoku, and each tile carries its number with it. The 4 × 4 board uses 1 to 4 and is the easiest place to learn; 6 × 6 has boxes two rows high and three columns wide; 9 × 9 is the full game.</p>
-  <p><strong>The buttons.</strong> Under the board are the three ways tiles can travel (Rows, Columns, Boxes) and &#9654;, which makes the trade; below them, Undo, Redo and New Puzzle (a fresh board). Hint, at the top, offers Help me and Best move. Everything else is in the menu (&#9776;): Best move, Teach me, how hard to scramble, board size, the look, the duels and sound.</p>
+  <p><strong>The buttons.</strong> Under the board are the three ways tiles can travel (Rows, Columns, Boxes) and &#9654;, which makes the trade; below them, Undo, Redo and New Puzzle (a fresh board). Hint, at the top, offers Help me and Best move. Everything else is in the menu (&#9776;): board size, the look, the duels, challenges and sound.</p>
   <p><strong>How a move works.</strong> Tap a tile, then a tile showing a different number. The game finds the closed set of those two numbers around your first tile, where every row, column and box it touches holds one of each, and swaps them across the whole set &mdash; so the frogs that must hop to keep the board a valid Sudoku do, and lazy frogs stay put. One move is one closed set; a separate closed set of the same two numbers elsewhere is a move of its own. The tiles can move along rows, along columns, or within boxes; only rows and columns carry colors into another box.</p>
   <p><strong>Solo.</strong> Make every box a single color; which color goes in which box is up to you. The 6 × 6 and 9 × 9 boards are experimental: every puzzle there can be solved, but there are no hints, because nobody knows the best moves yet.</p>
-  <p><strong>Hints (4 × 4).</strong> The game knows the exact distance to solved from every 4 × 4 position, and no position is more than 8 moves away. Best move shows a move that gets one step closer, and how many are left. Help me (under Hint) walks through a method a person can follow, one move after every trade, naming the pond and color it is working on and why the move helps, until the board is solved or you press Stop helping. Teach me in the menu does the same and offers two older methods.</p>
+  <p><strong>Hints (4 × 4).</strong> The game knows the exact distance to solved from every 4 × 4 position, and no position is more than 8 moves away. Best move shows a move that gets one step closer, and how many are left. Help me (under Hint) walks through a method a person can follow, one move after every trade, naming the pond and color it is working on and why the move helps, until the board is solved, you tap the board or you press Stop helping.</p>
   <p><strong>How a hop works.</strong> A hop swaps two numbers. With Columns, if the two numbers sit side by side in the top pond and in the bottom pond, the two ponds trade those frogs and nothing else moves. With Rows, the same when one number sits above the other in both ponds. A Boxes hop moves no frog out of its pond, and is how you line numbers up.</p>
   <p><strong>How to solve it.</strong></p>
   <ol>
@@ -351,10 +332,7 @@ details p{margin:8px 0 0;max-width:62ch}
   </ol>
   <p>Leave finished ponds alone, unless two sit across from each other: then reopen one.</p>
   <p>The three stages are for the 4 × 4 game. On 6 × 6 and 9 × 9 you are on your own.</p>
-  <p><strong>Other teaching methods.</strong> <em>1, 2, 3, 4</em> fixes the 2s, then the 3s, then the 4s, and the 4s need a dance that borrows the 2s and 3s and gives them back.</p>
-  <p><strong>Pairs</strong> is a third teaching method, and roughly twice as quick. Stage 1 fixes the 2s and, at the same time, makes each box's 3 and 4 the same color. Stage 2 moves the matched 3-4 pairs home together, so the 4s never need a dance. Stage 2 is easy to do yourself. For stage 1 the game still plans the crossings for you; we are looking for a simple rule a person can follow.</p>
   <p><strong>Rows v columns.</strong> Two players, two moves per turn, fifteen turns each, moves of at most 8 tiles. A row that becomes one color from end to end is a point for Rows, a column a point for Columns, and a one-color block is 2 points for whoever completes it. After any score the board celebrates, then the colors are reshuffled, and a fresh shuffle never leaves anything that a single move could complete. The number in brackets is progress, the biggest one-color group in each of that side's lines added up; it settles a game that ends level. A move may not bring back a position seen since the last shuffle.</p>
-  <p><strong>Boxes v lines.</strong> An older duel: Boxes scores the biggest one-color group in each box, Lines the number of different colors in each row and column, halved, both counted from the start, over ten turns each.</p>
   <p>In the duels, Forward plays the next move for whichever side is to move, so you can watch a duel; Back steps backwards.</p>
 </details>
  </div>
@@ -507,9 +485,18 @@ function bigShuffle(S){
   S.path=[];S.retrace=false;return S}
 
 // ---- solo
+// a 4x4 puzzle drawn evenly from every solvable position (the ones the distance table covers), any distance from 1 to 8.
+// RANDN in the place of the old scramble count marks it, in the game and in challenge links; old links keep their counts.
+const RANDN=35;
+function tableDeal(S){
+  do{const p=shuffle([1,2,3,4]);S.g=G12[Math.floor(Math.random()*12)].split('').map(x=>p[x-1]);S.c=new Array(16);
+    for(let d=1;d<=4;d++){const q=shuffle([0,1,2,3]);let k=0;for(let i=0;i<16;i++)if(S.g[i]===d)S.c[i]=q[k++]}
+  }while(dist4(S)===0||dist4(S)>8); // half of all colorings cannot be solved (the table says 15); skip those and the solved ones
+  S.path=[];S.retrace=false;return S}
 function rescramble(S,n){
   S.n=n;S.moves=0;S.hist=[];S.fut=[];
   if(N!==4)return bigShuffle(S);
+  if(n===RANDN)return tableDeal(S);
   do{S.path=[];S.retrace=false;S.c=solvedColors();scramble(S,n)}while(isSolved(S));
   return S;
 }
@@ -874,27 +861,56 @@ const TM={cells:[[0,1,4,5],[2,3,6,7],[8,9,12,13],[10,11,14,15]], // the four 4x4
     const does=x=>TM.does(S,x.T,goal.key,max)?1:0,ponds=x=>TM.fin(x.T).length;
     const train=TM.pick(info.filter(x=>x.fits),[x=>x.best?1:0,x=>x.cat===1?1:0,does,ponds,x=>x.cat?1:0,x=>-x.m.size]);
     return {st:r.st,d:r.d,goal,dist:d,train,label:goal.text}},
-  // the walk-through text: which pond and color the method is working on, and why this hop (Nick, 21 Dec 2026).
-  // The pond and color are read off by following the method's own hops to the end of the stage.
-  STEP:{twos1:'1a',line1:'1b',pond1:'1b',threes:'2a',twos2:'2b',line2:'2c',pond2:'2c',finish:'3'},
-  explain:(S0,h,level)=>{const S={g:S0.g,c:S0.c},st=h.st,key=h.goal.key,T1=h.train.T,F0=TM.fin(S);
-    if(st==='D')return {head:'Reopen one pond',why:'The two finished ponds are across from each other. Reopening one lets two ponds be finished side by side.'};
+  // the walk-through text (handoff 65): the pond and color the method is heading for, the plan step, and one sentence
+  // built from what this hop does to the board and from the next hop of the plan. Never from the stage alone.
+  // chain: the method's own hops from here to the end of the stage
+  chain:(S0,level)=>{let S={g:S0.g,c:S0.c};const st=TM.stage(S),out=[];
     const reached=T=>st===1?TM.fin(T).length>0:st===3?isSolved(T):TM.side(TM.fin(T));
-    let T=T1;for(let k=0;k<10&&!reached(T);k++)T=TM.hint(T,level).train.T;
-    const col=(X,b)=>X.c[TM.cells[b][0]],nm=b=>BNAME[b],cn=c=>CNAME[c],step=TM.STEP[key]+' \u00b7 ';
-    if(st===3){const R=[0,1,2,3].filter(b=>!F0.includes(b));
-      return {head:step+'Last two ponds',why:`The ${nm(R[0])} pond becomes ${cn(col(T,R[0]))} and the ${nm(R[1])} pond ${cn(col(T,R[1]))}. `+(reached(T1)?'This trade sends the last frogs home.':'This hop lines up their numbers for the last trade.')}}
-    const F=TM.fin(T).filter(b=>!F0.includes(b)),b=st===2?(F.find(x=>NEI4[F0[0]].includes(x))??F[0]):F[0],c=col(T,b);
-    const head=step+(st===1?'First':'Second')+` pond: ${cn(c)}, ${nm(b)}`,pre=st===2?`It touches the finished ${cn(col(S,F0[0]))} pond, which stays as it is. `:'';
-    const inPond=(X,q)=>TM.cells[q].filter(i=>X.c[i]===c),other=X=>[0,1,2,3].find(q=>q!==b&&!F0.includes(q)&&inPond(X,q).length===2);
-    const lined=X=>{const y=other(X);if(y===undefined||inPond(X,b).length!==2)return false;
-      const out=TM.cells[b].filter(i=>X.c[i]!==c).map(i=>X.g[i]).sort().join(),inn=inPond(X,y).map(i=>X.g[i]).sort().join();return out===inn};
-    let why;
-    if(reached(T1))why=`This trade brings the last two ${cn(c)} frogs in.`;
-    else if(key==='threes')why=`Three of one color in a pond gets in the way of two and two. This hop breaks up a three.`;
-    else if(key==='twos1'||key==='twos2'){const y=other(T1);why=y!==undefined&&inPond(T1,b).length===2?`After this hop there are two ${cn(c)} frogs here and two in the ${nm(y)} pond.`:`This hop gathers the ${cn(c)} frogs toward two here and two in one other pond.`}
-    else why=`The two ${cn(c)} frogs outside must carry the same numbers as the two frogs they replace. `+(lined(T1)&&TM.stage(T1)===st&&TM.help(T1,TM.LEVEL[level]===2?2:1)===1?'After this hop they do, and one trade brings them in.':'This hop works toward that.');
-    return {head,why:pre+why,pond:b,color:c,lined:lined(T1)}},
+    for(let k=0;k<12;k++){const h=TM.hint(S,level);out.push({S,m:h.train.m,T:h.train.T});S=h.train.T;if(reached(S))break}
+    return out},
+  cnt:(X,p,k)=>TM.cells[p].filter(i=>X.c[i]===k).length,
+  // every (pond, color) with exactly three frogs of that color
+  three:X=>{const o=[];for(let p=0;p<4;p++)for(let k=0;k<4;k++)if(TM.cnt(X,p,k)===3)o.push(p+'|'+k);return o},
+  // are numbers a and b in pond p placed for a small trade in this mode (side by side for Columns, one above the other for Rows)?
+  placed:(X,p,a,b,mode)=>{const ia=TM.cells[p].find(i=>X.g[i]===a),ib=TM.cells[p].find(i=>X.g[i]===b);return mode==='col'?row(ia)===row(ib):col(ia)===col(ib)},
+  // what one hop of the chain does. kind: reopen, finish, three, twos, setup, move, or none (nothing truthful to say)
+  effect:(ch,j,b,c,F0,st)=>{const {S,m,T}=ch[j],nm=q=>BNAME[q],cn=k=>CNAME[k],last=j===ch.length-1;
+    const open=F0.filter(q=>!TM.done(T,q));
+    if(open.length)return {kind:'reopen',pond:open[0],text:`Reopens the ${nm(open[0])} pond.`};
+    if(last){const F=TM.fin(T).filter(q=>!TM.fin(S).includes(q));
+      return {kind:'finish',ponds:F,text:st===3?'Finishes the last two ponds.':F.length>1?`Finishes the ${cn(T.c[TM.cells[F[0]][0]])} and ${cn(T.c[TM.cells[F[1]][0]])} ponds.`:`Finishes the ${cn(T.c[TM.cells[F[0]][0]])} pond.`}}
+    const tw=X=>b!==undefined&&TM.cnt(X,b,c)===2?[0,1,2,3].find(q=>q!==b&&TM.cnt(X,q,c)===2):undefined,y=tw(T),two=y!==undefined&&tw(S)===undefined;
+    const t0=TM.three(S),t1=TM.three(T),gone=t0.filter(x=>!t1.includes(x));
+    const mine=gone.filter(x=>+x[2]===c);
+    if(mine.length&&t1.length<t0.length){const pick=mine.find(x=>+x[0]===b)||mine[0],p=+pick[0],k=c;
+      const out=m.map.filter(([f,t])=>box(f)===p&&box(t)!==p).map(([f])=>`${cn(S.c[f])} ${S.g[f]}`);
+      if(out.length===2)return {kind:'three',pond:p,color:k,two,other:y,text:`Breaks up the three ${cn(k)}s: ${out[0]} and ${out[1]} leave the ${nm(p)} pond.`+(two?` Now ${cn(c)} is two and two.`:'')}}
+    if(two)return {kind:'twos',other:y,text:`Now ${cn(c)} is two and two: ${nm(b)} and ${nm(y)}.`};
+    if(c!==undefined){const mv=m.map.filter(([f,t])=>S.c[f]===c&&box(f)!==box(t));
+      if(mv.length===1)return {kind:'move',frogs:mv,text:`${cn(c)[0].toUpperCase()+cn(c).slice(1)} ${S.g[mv[0][0]]} moves to the ${nm(box(mv[0][1]))} pond.`};
+      if(mv.length===2){const [x,y]=mv,same=box(x[1])===box(y[1]),C=cn(c)[0].toUpperCase()+cn(c).slice(1);
+        return {kind:'move',frogs:mv,text:same?`${C} ${S.g[x[0]]} and ${cn(c)} ${S.g[y[0]]} move to the ${nm(box(x[1]))} pond.`:`${C} ${S.g[x[0]]} moves to the ${nm(box(x[1]))} pond and ${cn(c)} ${S.g[y[0]]} to the ${nm(box(y[1]))} pond.`}}}
+    const n=ch[j+1];
+    if(n&&TM.cat(n.m)===1){const ps=[...new Set(n.m.map.map(([f])=>box(f)))],[a,d]=[n.m.a,n.m.b].sort(),md=n.m.mode;
+      const fresh=ps.filter(q=>TM.placed(T,q,a,d,md)&&!TM.placed(S,q,a,d,md));
+      if(ps.length===2&&fresh.length){const X=fresh[0],Y=ps.find(q=>q!==X),cell=v=>TM.cells[X].find(i=>T.g[i]===v);
+        const [u,w]=md==='col'?[a,d]:row(cell(a))<row(cell(d))?[a,d]:[d,a],how=md==='col'?'beside':'above';
+        const dir=md==='col'?(Y>X?'below':'above'):(Y>X?'to the right':'to the left');
+        return {kind:'setup',a,b:d,mode:md,fresh,ponds:ps,text:fresh.length===2?`Setting up: puts ${u} ${how} ${w} in the ${nm(X)} and ${nm(Y)} ponds, so ${a} and ${d} can be traded between them.`
+          :`Setting up: puts ${u} ${how} ${w} in the ${nm(X)} pond, so ${a} and ${d} can be traded with the pond ${dir}.`}}}
+    if(st===3&&TM.cat(m)===1){const ps=[...new Set(m.map.map(([f])=>box(f)))],go=q=>m.map.filter(([f,t])=>box(f)!==q&&box(t)===q).map(([f])=>`${cn(S.c[f])} ${S.g[f]}`);
+      const A=go(ps[0]),B=go(ps[1]);if(A.length===2&&B.length===2)return {kind:'move',ponds:ps,text:`${A[0][0].toUpperCase()+A[0].slice(1)} and ${A[1]} go to the ${nm(ps[0])} pond; ${B[0]} and ${B[1]} go to the ${nm(ps[1])} pond.`}}
+    return {kind:'none',text:''}},
+  explain:(S0,h,level)=>{const S={g:S0.g,c:S0.c},st=h.st,F0=TM.fin(S),ch=TM.chain(S,level),T=ch[ch.length-1].T;
+    const col=(X,q)=>X.c[TM.cells[q][0]],nm=q=>BNAME[q],cn=k=>CNAME[k];
+    let b,c,head;
+    if(st===3){const R=[0,1,2,3].filter(q=>!F0.includes(q));head=`Last two ponds: ${cn(col(T,R[0]))} ${nm(R[0])}, ${cn(col(T,R[1]))} ${nm(R[1])}`}
+    else{const F=TM.fin(T).filter(q=>!F0.includes(q));b=st===2?(F.find(x=>NEI4[F0[0]].includes(x))??F[0]):F[0];c=col(T,b);
+      head=st==='D'?'Reopen one pond':(st===1?'First':'Second')+` pond: ${cn(c)}, ${nm(b)}`}
+    const E=ch.map((_,j)=>TM.effect(ch,j,b,c,F0,st));
+    // the plan step this hop serves: its own if it breaks a three (a), makes two and two (b) or finishes (c); otherwise the step of the next hop that does
+    const L={three:'a',twos:'b',finish:'c'},own=E.findIndex(e=>L[e.kind]),step=st===3?'3':st==='D'?'':(st+L[E[own].kind]);
+    return {head:(step?step+' \u00b7 ':'')+head,why:E[0].text,kind:E[0].kind,e:E[0],pond:b,color:c,step,next:ch[1]?ch[1].m:null}},
   // Best move: a truly best move; one that is also a hop of the method if there is one, the simplest kind first
   best:S0=>{const S={g:S0.g,c:S0.c,moveset:'all'},d=dist4(S),R=[1,2].map(mx=>TM.plan(S,mx));
     const info=R[0].moves.map((m,j)=>{const T=after(S,m);return {m:TM.norm(S,m),T,cat:TM.cat(m),fit:R.map(r=>r.first.has(j)),best:dist4(T)===d-1}});
@@ -944,6 +960,20 @@ function parseDuel(frag){const body=frag.slice(2),i=body.lastIndexOf('.');if(i<0
 function seededSolo(size,moveset,n,seed){const S=fresh(n,size,moveset,seed);S.n=n;S.challenge={size,moveset,n,seed};if(size===4)S.challenge.par=dist4(S);return S}
 function encodeChallenge(S,by){const head=['1',String(S.size),MS_ENC[S.moveset]||'a',(S.n||5).toString(36),S.seed].join('.');
   let s='c='+head+'.'+hash32(head).toString(36);if(by!=null)s+='&by='+by;return s}
+// made challenge (Nick, 21 Dec 2026): the position itself travels in the link. Per cell two characters, number then color;
+// then how many moves the maker used. The friend has to get the board back to one color per pond.
+function encodeMade(S,by){const cells=S.g.map((d,i)=>B64U[d]+B64U[S.c[i]]).join(''),head=['1',String(S.size),MS_ENC[S.moveset]||'a',cells,String(by||0)].join('.');
+  return 'm='+head+'.'+hash32(head).toString(36)}
+function parseMade(frag){const body=frag.slice(2),i=body.lastIndexOf('.');if(i<0)throw 'format';
+  const pre=body.slice(0,i),chk=body.slice(i+1);if(hash32(pre).toString(36)!==chk)throw 'check';
+  const p=pre.split('.');if(p.length!==5||p[0]!=='1')throw 'format';
+  const size=+p[1],moveset=MS_DEC[p[2]]||'all',by=parseInt(p[4],10)||0;if(![4,6,9].includes(size)||p[3].length!==2*size*size)throw 'format';
+  const g=[],c=[];for(let k=0;k<size*size;k++){g.push(B64U.indexOf(p[3][2*k]));c.push(B64U.indexOf(p[3][2*k+1]))}
+  return {size,moveset,g,c,by}}
+// a made board is good when the grid is a Sudoku, every number has one frog of each color, it is not finished, and (4x4) it can be solved
+function madeOK(d){setSize(d.size);if(d.g.some(x=>!(x>=1&&x<=N))||d.c.some(x=>!(x>=0&&x<N))||!valid(d.g))return false;
+  const seen=new Set(d.g.map((x,i)=>x+'|'+d.c[i]));if(seen.size!==N*N)return false;
+  const S={g:d.g,c:d.c};return !isSolved(S)&&(N!==4||dist4(S)<=8)}
 function parseChallenge(frag){let by=null,f=frag;const amp=f.indexOf('&');if(amp>=0){const mm=/(?:^|&)by=(\d+)/.exec(f.slice(amp+1));if(mm)by=+mm[1];f=f.slice(0,amp)}
   const body=f.slice(2),i=body.lastIndexOf('.');if(i<0)throw 'format';
   const pre=body.slice(0,i),chk=body.slice(i+1);if(hash32(pre).toString(36)!==chk)throw 'check';
@@ -1001,6 +1031,29 @@ if(typeof document==='undefined'){ // self-test under node
     let U={g:S.g,c:S.c,moveset:'all'},k=0;const d=dist4(U);while(!isSolved(U)){U=Object.assign(after(U,bestMove4(U).move),{moveset:'all'});k++}if(k!==d)throw new Error('best')}
    {let L=0,M=0,n=0;for(let t=0;t<25;t++){const S=fresh(12,4,'all');if(isSolved(S))continue;const p=pairsPlan(S);let T={g:S.g,c:S.c};for(const st of p.steps)T=after(T,st.m);if(!isSolved(T))throw new Error('pairs');n++;L+=p.steps.length;M=Math.max(M,p.steps.length)}console.log('pairs method solves',n,'mean',(L/n).toFixed(1),'max',M)}
    console.log('teach solves',ok,'mean',(len/ok).toFixed(1),'max',mx,'; best-move paths optimal')}
+  { // New Puzzle on 4x4: an even draw from the table, every distance from 1 to 8
+    setSize(4);const h=new Array(9).fill(0);for(let t=0;t<3000;t++){const S=fresh(RANDN,4,'all');if(!valid(S.g))throw new Error('table deal grid');h[dist4(S)]++}
+    if(h[0]||h[6]<h[4]||h[6]<h[8]||h.reduce((a,b)=>a+b)!==3000)throw new Error('table deal '+h);
+    const A=fresh(RANDN,4,'all','abc'),B=fresh(RANDN,4,'all','abc');if(stateKey(A)!==stateKey(B))throw new Error('table deal seed');
+    console.log('table deal: distances 1..8',h.slice(1).join(' '))}
+  { // Help-me sentences (handoff 65): every claim is checked against the boards before and after the hop
+    setSize(4);const kinds={};let n=0;const fail=(w,e)=>{throw new Error('help text: '+w+' '+e.head+' / '+e.why)};
+    for(const level of ['simple','inter'])for(let t=0;t<60;t++){let S=fresh(30,4,'all');if(isSolved(S))continue;let prev=null;
+      for(let k=0;k<20&&!isSolved(S);k++){const h=TM.hint(S,level),e=TM.explain(S,h,level),T=h.train.T,x=e.e,m=h.train.m;n++;kinds[e.kind]=(kinds[e.kind]||0)+1;
+        if(prev&&prev.st===h.st&&e.pond!==undefined&&(prev.pond!==e.pond||prev.color!==e.color))fail('pond or color changed',e);prev={st:h.st,pond:e.pond,color:e.color};
+        const moved=new Set(m.map.map(([f])=>S.c[f]));
+        if(/trap|dead end|stuck|avoid|never/.test(e.head+e.why)||e.why.split('. ').length>2)fail('wording',e);
+        if(e.step&&!/^(1[abc]|2[abc]|3)$/.test(e.step))fail('step',e);
+        if(x.kind==='three'&&(TM.cnt(S,x.pond,x.color)!==3||TM.cnt(T,x.pond,x.color)>=3||TM.three(T).length>=TM.three(S).length||!m.map.some(([f,u])=>box(f)===x.pond&&box(u)!==x.pond&&S.c[f]===x.color)))fail('three',e);
+        if((x.kind==='twos'||(x.kind==='three'&&x.two))&&(TM.cnt(T,e.pond,e.color)!==2||TM.cnt(T,x.other,e.color)!==2||!moved.has(e.color)))fail('two and two',e);
+        if(x.kind==='setup'){const h2=TM.hint(T,level).train.m;if([h2.a,h2.b].sort().join()!==[x.a,x.b].join()||h2.mode!==x.mode||TM.cat(h2)!==1)fail('set-up: next hop',e);
+          for(const q of x.fresh)if(!TM.placed(T,q,x.a,x.b,x.mode)||TM.placed(S,q,x.a,x.b,x.mode))fail('set-up: placed',e)}
+        if(x.kind==='finish'&&!(h.st===1?TM.fin(T).length>0:h.st===3?isSolved(T):TM.side(TM.fin(T))))fail('finish',e);
+        if(x.kind==='move'&&h.st!==3&&(!x.frogs.length||x.frogs.some(([f,u])=>S.c[f]!==e.color||box(f)===box(u))))fail('move',e);
+        if(x.kind==='three'&&x.color!==e.color)fail('three of another color',e);
+        if(x.kind==='reopen'&&(!TM.done(S,x.pond)||TM.done(T,x.pond)))fail('reopen',e);
+        S=T}}
+    console.log('help text: steps',n,Object.entries(kinds).sort().map(([k,v])=>k+' '+v).join(', '))}
   { // three-stage method on real moves (handoffs 47, 57): stage lengths, protected ponds, the diagonal case, goal labels
     setSize(4);const NP=typeof process!=='undefined'&&process.env.TMPLANS?+process.env.TMPLANS:120;
     // every class within 4 hops of solved: gives all 72 diagonal classes, and a sample of the rest
@@ -1073,6 +1126,12 @@ if(typeof document==='undefined'){ // self-test under node
       assert(d.by===7,'challenge by');
       if(size===4)assert(dist4(S)===dist4(T)&&S.challenge.par===dist4(S),'challenge par');
     }
+    for(const size of [4,6,9])for(let t=0;t<20;t++){ // made challenges: the board itself round-trips; damaged or finished boards are refused
+      const S=fresh(RANDN,size,'all');S.size=size;const d=parseMade(encodeMade(S,3));
+      assert(d.g.join()===S.g.join()&&d.c.join()===S.c.join()&&d.by===3&&d.size===size&&madeOK(d),'made challenge '+size);
+      const bad={...d,c:d.c.slice()};[bad.c[0],bad.c[1]]=[bad.c[1],bad.c[0]];if(bad.c[0]!==bad.c[1])assert(size!==4||!madeOK(bad)||dist4(bad)<=8,'made check');
+      setSize(size);assert(!madeOK({...d,c:solvedColors()}),'made: a finished board is not a challenge');
+      let thrown=false;try{parseMade(encodeMade(S,3).replace(/.$/,'!'))}catch(e){thrown=true}assert(thrown,'made checksum')}
     console.log('challenges: round-trip + par ok');
     assert(typeof stat==='function','stat fn');stat('selftest');assert(statsAllowed()===false,'stats must be off under node');
     { // retention (handoff 21 §4): milestones fire once each, only on distinct days
@@ -1108,7 +1167,7 @@ if(typeof document==='undefined'){ // self-test under node
     }
   }
   function tap(i){
-    if(busy)return;tip='';
+    if(busy)return;tip='';teachOn=false; // tapping the board ends Help me and Teach me: the hint is gone, so no further ones follow
     if(tut&&!isSolved(S)){const g=tutGuide();if(!g||g.cell!==i)return}
     if(sel===null||i===sel){sel=(i===sel?null:i);opts=[];oi=0}
     else{const o=optionsFor(S,sel,i);if(o.length){opts=o;oi=0}else{sel=i;opts=[];oi=0}}
@@ -1167,21 +1226,20 @@ if(typeof document==='undefined'){ // self-test under node
     $('back').hidden=$('fwd').hidden=!D;
     if(D){$('back').disabled=!D.hist.length;$('fwd').disabled=over&&!D.fut.length}
     $('suggest').disabled=!!over||(!D&&solved)||!!(D&&D.link)||(!D&&N!==4);
-    const four=!D&&N===4;$('suggest').textContent=D?'Suggest':'Best move';$('teach').hidden=!four;$('methrow').hidden=!four;for(const x of ['box','pair','v1'])$('meth-'+x).setAttribute('aria-pressed',method===x);$('cb-on').setAttribute('aria-pressed',cb);$('jump-on').setAttribute('aria-pressed',jumps);$('jump-off').setAttribute('aria-pressed',!jumps);$('cb-off').setAttribute('aria-pressed',!cb);$('teach').textContent=teachOn?(walk?'Stop helping':'Stop teaching'):'Teach me';$('duelrow').hidden=!D;$('teach').disabled=solved;
-    $('scrrow').hidden=!!D;$('newduel').hidden=!D;$('scrseg').hidden=N!==4;$('scrlabel').textContent=N===4?'Scramble with this many trades':'A new board, well shuffled';
+    const four=!D&&N===4;$('suggest').textContent=D?'Suggest':'Best move';$('cb-on').setAttribute('aria-pressed',cb);$('jump-on').setAttribute('aria-pressed',jumps);$('jump-off').setAttribute('aria-pressed',!jumps);$('cb-off').setAttribute('aria-pressed',!cb);const making=!D&&!!S.making;$('duelrow').hidden=!(D||making);
+    $('newduel').hidden=!D;
     const link=!!(D&&D.link),myTurn=link&&side(D)===D.me&&!over,madeMove=link&&D.codes.length>D.sent;
-    $('send').hidden=!link;$('friend-chal').disabled=!!D;
+    $('send').hidden=!(link||making);$('friend-chal').disabled=!!D;if(making){$('send').textContent='Send challenge';$('send').disabled=busy||solved}
     if(link){$('fwd').hidden=true;$('newduel').hidden=true;
       $('back').hidden=false;$('back').innerHTML='&#8630; Undo';$('back').disabled=busy||D.codes.length<=D.sent;
       $('undo').disabled=busy||over||!myTurn;
       $('send').disabled=busy||!(madeMove&&(!myTurn||over));$('send').textContent=over?'Send result':'Send move';}
-    $('play-solo').setAttribute('aria-pressed',!D);$('play-duel').setAttribute('aria-pressed',!!D&&D.kind==='bl');$('play-rc').setAttribute('aria-pressed',!!D&&D.kind==='rc');
+    $('play-solo').setAttribute('aria-pressed',!D);$('play-rc').setAttribute('aria-pressed',!!D&&D.kind==='rc');
     for(const x of ['row','col','box'])$('mode-'+x).setAttribute('aria-pressed',S.mode===x);
-    for(const n of [2,5,12])$('scr-'+n).setAttribute('aria-pressed',S.n===n);
     for(const z of [4,6,9])$('size-'+z).setAttribute('aria-pressed',N===z);
-    const lock=['trade','suggest','teach','undo','back','fwd','newduel','play-solo','play-duel','play-rc','size-4','size-6','size-9','newgrid','scr-2','scr-5','scr-12'];
+    const lock=['trade','suggest','undo','back','fwd','newduel','play-solo','play-rc','size-4','size-6','size-9'];
     if(busy)for(const id of lock)$(id).disabled=true;
-    else for(const id of ['newduel','play-solo','play-duel','play-rc','size-4','size-6','size-9','newgrid','scr-2','scr-5','scr-12'])$(id).disabled=false;
+    else for(const id of ['newduel','play-solo','play-rc','size-4','size-6','size-9'])$(id).disabled=false;
     let msg;const TW=skin==='frogs'?'frog':'tile',PW=skin==='frogs'?'pond':'box';
     if(D&&D.pending)msg=`${D.note} <strong>Reshuffling in a moment.</strong>`;
     else if(D){
@@ -1199,8 +1257,10 @@ if(typeof document==='undefined'){ // self-test under node
         msg=`${tip}<strong>${moveText(m)}.</strong> ${K.label[0]} ${K.strict?'progress ':''}${fmt(e.d[0])}, ${K.label[1]} ${fmt(e.d[1])}${[0,1].map(q=>e.lines[q]?'; completes a '+K.unit[q]+' for '+fmt(e.lines[q]):'').join('')}${e.blocks?'; completes a block for '+fmt(K.bonus*e.blocks):''}.`}
     }
     else if(solved&&S.daily&&S.moves)msg=`${tip}<strong>Today's ${TIERS[S.daily.tier].name.toLowerCase()} puzzle solved in ${S.moves} ${S.moves===1?'move':'moves'}</strong> (best ${S.daily.par})${S.moves<=S.daily.par?'. Perfect!':'.'} A new one tomorrow. <button class="btn" id="share-btn">Share</button>`;
-    else if(solved&&S.chalBy!==undefined&&S.moves)msg=`<strong>Challenge solved in ${S.moves} ${S.moves===1?'move':'moves'}${S.par!=null?' (best '+S.par+')':''}!</strong> ${S.chalBy!=null?(S.moves<S.chalBy?`You beat your friend's ${S.chalBy} \u{1F438}. `:S.moves===S.chalBy?`You matched your friend's ${S.chalBy}. `:`Your friend did it in ${S.chalBy}. `):''}New grid for one of your own.`;
-    else if(solved)msg=S.moves?`<strong>Every ${PW} is one color, in ${S.moves} ${S.moves===1?'move':'moves'}.</strong> Scramble again, or try a new grid.`:`<strong>Every ${PW} is one color.</strong> Pick a scramble to begin.`;
+    else if(solved&&S.chalBy!==undefined&&S.moves)msg=`<strong>Challenge solved in ${S.moves} ${S.moves===1?'move':'moves'}${S.par!=null?' (best '+S.par+')':''}!</strong> ${S.chalBy!=null?(S.moves<S.chalBy?`You beat your friend's ${S.chalBy} \u{1F438}. `:S.moves===S.chalBy?`You matched your friend's ${S.chalBy}. `:`Your friend did it in ${S.chalBy}. `):''}New Puzzle for one of your own.`;
+    else if(S.making&&sel===null)msg=tip||(solved?`<strong>Make a challenge \u{1F438}</strong> This board is finished. Mix it up with a few moves, then press <strong>Send challenge</strong>. Your friend has to get it back.`:`<strong>Make a challenge \u{1F438}</strong> Mix it up a little more, or press <strong>Send challenge</strong>.`);
+    else if(solved&&S.madeBy!==undefined&&S.moves)msg=`<strong>You got it back in ${S.moves} ${S.moves===1?'move':'moves'}${S.par!=null?' (best '+S.par+')':''}!</strong> ${S.madeBy?`Your friend mixed it up with ${S.madeBy}. `:''}Challenge a friend (in the menu) to send one back.`;
+    else if(solved)msg=S.moves?`<strong>Every ${PW} is one color, in ${S.moves} ${S.moves===1?'move':'moves'}.</strong> Press New Puzzle for another.`:`<strong>Every ${PW} is one color.</strong> Press New Puzzle to begin.`;
     else if(sel===null)msg=tip||(S.daily?`<strong>Daily puzzle, ${TIERS[S.daily.tier].name}</strong> (best ${S.daily.par}). `:'')+`Tap a ${TW}, then a ${TW} with a different number.`;
     else if(!m)msg=`<strong>${S.g[sel]}</strong> picked. Tap a ${TW} with a different number.`;
     else{const cross=m.map.filter(([f,t])=>box(f)!==box(t)).length,bw=skin==='frogs'?'pond':'box';
@@ -1391,11 +1451,11 @@ if(typeof document==='undefined'){ // self-test under node
     draw(moved);
     if(eggCheck(m)&&!isSolved(S)){stat('tongue-wave');tongueWave(reduced?0:620)}
     if(teachOn){if(isSolved(S))teachOn=false;else setTimeout(()=>{if(teachOn&&!busy)showTeach()},skin==='frogs'&&!reduced?650:150)}
-    if(isSolved(S)){const o=board.getBoundingClientRect(),origins=[];
+    if(isSolved(S)&&!S.making){const o=board.getBoundingClientRect(),origins=[];
       for(let b=0;b<N;b++){const r=rectAround(cellsOf('boxes',b),o);origins.push({x:r.x+r.w/2,y:r.y+r.h/2,c:b})}
       // with frogs, wait for the last frog to land; then the banner and the wave start together
       dailyMark();
-      if(!S._solved){S._solved=true;stat('solved-'+N+'x'+N);if(S.daily)stat('daily-'+S.daily.tier+'-solved');if(S.chalBy!==undefined)stat('challenge-solved')}
+      if(!S._solved){S._solved=true;stat('solved-'+N+'x'+N);if(S.daily)stat('daily-'+S.daily.tier+'-solved');if(S.chalBy!==undefined||S.madeBy!==undefined)stat('challenge-solved')}
       const go=()=>{celebrate('SOLVED!',`${S.moves} ${S.moves===1?'move':'moves'}`,origins,true);cheer([...Array(N*N).keys()],0)};
       if(skin==='frogs'&&!reduced)setTimeout(go,600);else go()}
   };
@@ -1408,7 +1468,7 @@ if(typeof document==='undefined'){ // self-test under node
     draw();
   };
   // one hop of the three-stage method, with the stage and the goal
-  function showTrain(){const h=TM.hint(S,help),e=TM.explain(S,h,help);show(h.train.m,`<span class="step">${e.head}</span><br>${e.why}<br><strong>${TM.act(h.train.m)}</strong>`);brief=true;draw()}
+  function showTrain(){const h=TM.hint(S,help),e=TM.explain(S,h,help);show(h.train.m,`<span class="step">${e.head}</span><br>${e.why?e.why+'<br>':''}<strong>${TM.act(h.train.m)}</strong>`);brief=true;draw()}
   function showTeach(){
     if(busy||S.duel||N!==4||isSolved(S)){teachOn=false;return}
     const key=stateKey(S);let k=plan?plan.steps.findIndex(st=>st.before===key):-1;
@@ -1420,8 +1480,6 @@ if(typeof document==='undefined'){ // self-test under node
     if(loan.size)tip+=`Gold ring: ${[...loan].map(i=>`the ${CNAME[S.c[i]]} ${S.g[i]} (in ${bn(S,box(i))})`).join(', ')}, away from home until the dance ends. `;
     draw();
   }
-  $('teach').onclick=()=>{menuClose();if(tut)tutEnd();if(teachOn){teachOn=false;reset();draw();return}teachOn=true;walk=false;if(S.daily)S.daily.helped=true;stat('teach-'+(method==='v1'?'1234':method));showTeach()};
-  for(const x of ['box','pair','v1'])$('meth-'+x).onclick=()=>{method=x;plan=null;if(teachOn){menuClose();showTeach()}else{reset();draw()}};
   for(const x of ['tiles','frogs'])$('look-'+x).onclick=()=>{menuClose();skin=x;stat('look-'+x);document.body.classList.toggle('frogs',skin==='frogs');draw()};
   $('back').onclick=()=>{const D=S.duel;if(busy||!D||!D.hist.length)return;
     if(D.link&&D.codes.length<=D.sent)return;
@@ -1439,14 +1497,11 @@ if(typeof document==='undefined'){ // self-test under node
   for(const x of ['row','col','box'])$('mode-'+x).onclick=()=>{S.mode=x;
     if(sel!==null&&opts.length&&opts[0].kind==='pair'){const m0=opts[0],other=S.g[sel]===m0.a?m0.b:m0.a;opts[0]=pairMove(S.g,sel,other,x)}draw()};
   // a fresh solo puzzle, seeded so it can be shared as a challenge; 4x4 carries its par
-  function soloFresh(n,size,ms){const T=fresh(n,size,ms,newSeed());if(size===4)T.par=dist4(T);else stat('start-'+size+'x'+size);return T}
-  for(const n of [2,5,12])$('scr-'+n).onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();const mode=S.mode;S=soloFresh(n,N,S.moveset);S.mode=mode;stat('shuffle');reset();draw()};
+  function soloFresh(n,size,ms){const T=fresh(RANDN,size,ms,newSeed());if(size===4)T.par=dist4(T);else stat('start-'+size+'x'+size);return T}
   $('shuffle').onclick=()=>{if(busy)return;teachOn=false;if(tut)tutEnd();const mode=S.mode;S=soloFresh(S.n,N,S.moveset);S.mode=mode;stat('shuffle');reset();draw()};
-  $('newgrid').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();const mode=S.mode;S=soloFresh(S.n,N,S.moveset);S.mode=mode;stat('shuffle');reset();draw()};
   for(const z of [4,6,9])$('size-'+z).onclick=()=>{menuClose();if(z===N)return;teachOn=false;if(tut)tutEnd();const mode=S.mode;S=S.duel?freshDuel(z,S.duel.kind,S.moveset,newSeed()):soloFresh(S.n,z,S.moveset);S.mode=mode;if(S.duel)S.duel.link=false;if(z===6)stat('size-6');if(z===9)stat('size-9');reset();build();draw()};
   function play(kind){const mode=S.mode,ms=S.moveset;S=kind?freshDuel(N,kind,ms,newSeed()):soloFresh(5,N,ms);S.mode=mode;if(kind)stat('duel-start-local');reset();draw()}
   $('play-solo').onclick=()=>{menuClose();teachOn=false;if(S.duel)play(null)};
-  $('play-duel').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();if(!S.duel||S.duel.kind!=='bl')play('bl')};
   $('play-rc').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();if(!S.duel||S.duel.kind!=='rc')play('rc')};
   $('newduel').onclick=()=>play(S.duel.kind);
   function menuOpen(){renderOngoing();statLabels();$('menu').hidden=false;$('menu-btn').setAttribute('aria-expanded','true')}
@@ -1474,7 +1529,7 @@ if(typeof document==='undefined'){ // self-test under node
   $('puz-btn').onclick=puzOpen;$('puz-close').onclick=puzClose;
   // the Hint overlay: Help me at two levels, and Best move. On 6x6 and 9x9 the entries are shown but disabled.
   function hintClose(){$('hints').hidden=true;$('hint-btn').setAttribute('aria-expanded','false')}
-  $('hint-btn').onclick=()=>{const D=!!S.duel,four=!D&&N===4,off=!four||isSolved(S);
+  $('hint-btn').onclick=()=>{const D=!!S.duel,four=!D&&N===4,off=!four||isSolved(S)||!!S.making;
     $('hint-best').textContent=D?'Suggest':'Best move';$('hint-best').disabled=D?$('suggest').disabled:off;
     for(const x of ['simple','inter']){$('hint-'+x).hidden=D;$('hint-'+x).disabled=off;$('hint-'+x).classList.toggle('primary',four&&help===x)}
     $('hint-note').hidden=!four;$('hint-stop').hidden=!(teachOn&&four);$('hint-big').hidden=D||four;$('hints').hidden=false;$('hint-btn').setAttribute('aria-expanded','true')};
@@ -1560,7 +1615,7 @@ if(typeof document==='undefined'){ // self-test under node
     const done=()=>{tip=okMsg;menuClose();draw()},fail=()=>{tip=`Copy this and send it: <br><span style="white-space:pre-wrap;user-select:all;word-break:break-all">${text}</span><br>`;menuClose();draw()};
     if(ok){done();return}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fail);else fail()}
   const perUnit=D=>KIND[D.kind].per, turnOf=D=>Math.min(Math.floor(D.turn/perUnit(D))+1,D.total/perUnit(D)), turns=D=>D.total/perUnit(D);
-  function badLink(kind){S=fresh(5,4,'all',newSeed());setSize(4);build();reset();draw();tip=`<strong>That ${kind} link looks damaged.</strong> Ask your friend to send it again. `;draw()}
+  function badLink(kind){S=fresh(RANDN,4,'all',newSeed());setSize(4);build();reset();draw();tip=`<strong>That ${kind} link looks damaged.</strong> Ask your friend to send it again. `;draw()}
 
   // link duels
   function startLinkDuel(kind){const mode=S.mode;S=freshDuel(N,kind,S.moveset,newSeed());S.mode=mode;
@@ -1592,13 +1647,18 @@ if(typeof document==='undefined'){ // self-test under node
       b.textContent=`${KIND[g.kind]?KIND[g.kind].names.join(' v '):g.kind} ${g.size}×${g.size} — ${g.over?'finished':'turn '+g.turn+'/'+g.total}`;
       b.onclick=()=>{menuClose();try{openDuelLink(parseDuel('d='+g.link.split('#d=')[1]))}catch(e){badLink('duel')}};box.appendChild(b)}}
 
-  // challenges
-  function startChallenge(){if(!S||S.duel||!S.seed){tip='Start a solo puzzle first (New Puzzle or New grid), then challenge a friend. ';draw();return}
-    const by=isSolved(S)?S.moves:null,url=buildLink('chal',encodeChallenge(S,by));
-    const parTxt=(S.size===4&&S.par!=null)?` (best ${S.par})`:'';
-    const msg=by!=null?`Hoppaku challenge \u{1F438} I solved this one in ${by}${parTxt}. Can you beat me? ${url}`
-      :`Hoppaku challenge \u{1F438} can you solve this one?${parTxt} ${url}`;
-    stat('challenge-sent');copyText(msg,'<strong>Challenge link copied!</strong> Send it to a friend. ')}
+  // make a challenge: start from a finished board, mix it up by hand, send the board
+  function startMaking(){const mode=S.mode,ms=S.moveset||'all';
+    S={g:makeGrid(),c:solvedColors(),moves:0,hist:[],fut:[],mode,n:RANDN,size:N,moveset:ms,path:[],retrace:false,making:true,v:2};
+    stat('challenge-make');reset();draw()}
+  function sendMade(){if(!S.making||isSolved(S))return;const url=buildLink('chal',encodeMade(S,S.moves));
+    const msg=`Hoppaku challenge \u{1F438} I mixed up this board. Can you get it back? ${url}`;
+    stat('challenge-sent');copyText(msg,'<strong>Challenge link copied!</strong> Send it to a friend. Keep mixing for a harder one, or press New Puzzle to play. ')}
+  function openMadeLink(d){if(!madeOK(d)){badLink('challenge');return}
+    setSize(d.size);S={g:d.g,c:d.c,moves:0,hist:[],fut:[],mode:'row',n:RANDN,size:d.size,moveset:d.moveset,path:[],retrace:false,madeBy:d.by,v:2};
+    S.par=d.size===4?dist4(S):null;build();stat('challenge-opened');reset();draw();
+    tip=`<strong>A friend's challenge \u{1F438}</strong> They mixed up this board${d.by?` with ${d.by} ${d.by===1?'move':'moves'}`:''}. Get it back: make every pond one color.${S.par!=null?` Best possible: ${S.par}.`:''} `;draw()}
+  // challenges (the older kind: links made before 21 Dec 2026 still open)
   function openChallengeLink(d){setSize(d.size);let S0;try{S0=seededSolo(d.size,d.moveset,d.n,d.seed)}catch(e){badLink('challenge');return}
     S=S0;S.moves=0;S.hist=[];S.fut=[];S.par=d.size===4?S0.challenge.par:null;S.chalBy=d.by;build();stat('challenge-opened');reset();draw();
     const parTxt=d.size===4?` Par ${S.par}.`:'';
@@ -1606,17 +1666,18 @@ if(typeof document==='undefined'){ // self-test under node
 
   function openFromHash(){const h=location.hash||'';
     if(/^#d=/.test(h)){try{openDuelLink(parseDuel(h.slice(1)))}catch(e){badLink('duel')}return true}
+    if(/^#m=/.test(h)){try{openMadeLink(parseMade(h.slice(1)))}catch(e){badLink('challenge')}return true}
     if(/^#c=/.test(h)){try{openChallengeLink(parseChallenge(h.slice(1)))}catch(e){badLink('challenge')}return true}
     return false}
 
   // menu wiring for the new entries
   $('friend-duel').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();startLinkDuel(S.duel?S.duel.kind:'rc')};
-  $('friend-chal').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();startChallenge()};
-  $('send').onclick=sendMove;
+  $('friend-chal').onclick=()=>{menuClose();teachOn=false;if(tut)tutEnd();startMaking()};
+  $('send').onclick=()=>{if(S.making&&!S.duel)sendMade();else sendMove()};
 
   function start(data){
     const ok=data&&data.v===2&&data.g&&[4,6,9].includes(data.size)&&data.g.length===data.size*data.size;
-    if(ok){setSize(data.size);S=data;if(S.duel&&S.duel.pending)duelFinish(S)}else S=fresh(5,4,'all',newSeed());
+    if(ok){setSize(data.size);S=data;if(S.duel&&S.duel.pending)duelFinish(S)}else S=fresh(RANDN,4,'all',newSeed());
     S.v=2;build();draw();
     let linked=false;try{linked=openFromHash()}catch(e){linked=true}
     if(location.search){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
