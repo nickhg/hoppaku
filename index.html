@@ -213,7 +213,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
   <p><strong>Tutorial and sharing.</strong> The first time you open the game, a short tutorial walks you through a two-move puzzle; you can replay it from <strong>Daily</strong>. After a daily puzzle, Share (also in Daily) copies your results for the day, ready to paste.</p>
   <p><strong>Color-blind markings.</strong> Turn these on in the menu and every frog also carries a shape for its color (circle, triangle, square, diamond and so on), so you can match families without relying on color.</p>
   <p><strong>Undo, Redo, New Puzzle.</strong> Undo and Redo step back and forward through your moves. New Puzzle deals a fresh board. The frogs jump to their places each time; you can turn that off in the menu.</p>
-  <p><strong>Want a hint?</strong> <strong>Hint</strong> (the button at the top) offers three on 4 &times; 4: <em>Help me (simple)</em> and <em>Help me (intermediate)</em> show the next move of a method you can learn, with its goal, and <em>Best move</em> shows a move that gets you one step closer to solved. In the menu, <em>Teach me</em> keeps going, one move after another.</p>
+  <p><strong>Want a hint?</strong> <strong>Hint</strong> (the button at the top) offers three on 4 &times; 4: <em>Help me (simple)</em> and <em>Help me (intermediate)</em> walk you through a method you can learn, one move after another, saying which pond and color each move is for, and <em>Best move</em> shows a move that gets you one step closer to solved. In the menu, <em>Teach me</em> keeps going, one move after another.</p>
  </div>
 </div>
 <div id="puzzles" hidden>
@@ -234,8 +234,18 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
     <button class="btn" id="hint-simple">Help me (simple)</button>
     <button class="btn" id="hint-inter">Help me (intermediate)</button>
     <button class="btn" id="hint-best">Best move</button>
+    <button class="btn" id="hint-stop" hidden>Stop helping</button>
   </div>
-  <p id="hint-note" style="margin:0;line-height:1.5;color:var(--mute);font-size:14.5px"><strong>Help me</strong> shows the next hop of the three-stage method and its goal. Simple uses only small trades; intermediate also uses diagonal partners. <strong>Best move</strong> shows a hop that gets you one step closer to solved, and how many moves are left.</p>
+  <div id="hint-note" style="line-height:1.5;color:var(--mute);font-size:14.5px">
+   <p style="margin:0 0 6px"><strong>Help me</strong> walks you through the solution, one hop after another, following this plan:</p>
+   <p style="margin:0 0 2px"><strong>1. Finish a first pond.</strong></p>
+   <p style="margin:0 0 2px;padding-left:18px">1a. Get two frogs of one color in it and two in another pond.<br>1b. Line them up and trade them together.</p>
+   <p style="margin:0 0 2px"><strong>2. Finish a pond touching the first.</strong></p>
+   <p style="margin:0 0 2px;padding-left:18px">2a. Break up a three, if there is one.<br>2b. Get two and two.<br>2c. Line them up and trade them together.</p>
+   <p style="margin:0 0 6px"><strong>3. Finish the last two ponds.</strong></p>
+   <p style="margin:0 0 6px">Each step names the pond and the color it is working on, and says why the hop helps. Simple uses only small trades; intermediate also uses diagonal partners.</p>
+   <p style="margin:0"><strong>Best move</strong> shows one hop that gets you one step closer to solved, and how many moves are left.</p>
+  </div>
   <p id="hint-big" hidden style="margin:0;line-height:1.5;color:var(--mute);font-size:14.5px">Hints are for the 4&nbsp;&times;&nbsp;4 game. Nobody knows the best moves here yet.</p>
  </div>
 </div>
@@ -331,7 +341,7 @@ details p{margin:8px 0 0;max-width:62ch}
   <p><strong>The buttons.</strong> Under the board are the three ways tiles can travel (Rows, Columns, Boxes) and &#9654;, which makes the trade; below them, Undo, Redo and New Puzzle (a fresh board). Hint, at the top, offers Help me and Best move. Everything else is in the menu (&#9776;): Best move, Teach me, how hard to scramble, board size, the look, the duels and sound.</p>
   <p><strong>How a move works.</strong> Tap a tile, then a tile showing a different number. The game finds the closed set of those two numbers around your first tile, where every row, column and box it touches holds one of each, and swaps them across the whole set &mdash; so the frogs that must hop to keep the board a valid Sudoku do, and lazy frogs stay put. One move is one closed set; a separate closed set of the same two numbers elsewhere is a move of its own. The tiles can move along rows, along columns, or within boxes; only rows and columns carry colors into another box.</p>
   <p><strong>Solo.</strong> Make every box a single color; which color goes in which box is up to you. The 6 × 6 and 9 × 9 boards are experimental: every puzzle there can be solved, but there are no hints, because nobody knows the best moves yet.</p>
-  <p><strong>Hints (4 × 4).</strong> The game knows the exact distance to solved from every 4 × 4 position, and no position is more than 8 moves away. Best move shows a move that gets one step closer, and how many are left. Help me (under Hint) shows one move of a method a person can follow, with its goal; Teach me does the same after every trade until you press Stop teaching in the menu.</p>
+  <p><strong>Hints (4 × 4).</strong> The game knows the exact distance to solved from every 4 × 4 position, and no position is more than 8 moves away. Best move shows a move that gets one step closer, and how many are left. Help me (under Hint) walks through a method a person can follow, one move after every trade, naming the pond and color it is working on and why the move helps, until the board is solved or you press Stop helping. Teach me in the menu does the same and offers two older methods.</p>
   <p><strong>How a hop works.</strong> A hop swaps two numbers. With Columns, if the two numbers sit side by side in the top pond and in the bottom pond, the two ponds trade those frogs and nothing else moves. With Rows, the same when one number sits above the other in both ponds. A Boxes hop moves no frog out of its pond, and is how you line numbers up.</p>
   <p><strong>How to solve it.</strong></p>
   <ol>
@@ -864,6 +874,27 @@ const TM={cells:[[0,1,4,5],[2,3,6,7],[8,9,12,13],[10,11,14,15]], // the four 4x4
     const does=x=>TM.does(S,x.T,goal.key,max)?1:0,ponds=x=>TM.fin(x.T).length;
     const train=TM.pick(info.filter(x=>x.fits),[x=>x.best?1:0,x=>x.cat===1?1:0,does,ponds,x=>x.cat?1:0,x=>-x.m.size]);
     return {st:r.st,d:r.d,goal,dist:d,train,label:goal.text}},
+  // the walk-through text: which pond and color the method is working on, and why this hop (Nick, 21 Dec 2026).
+  // The pond and color are read off by following the method's own hops to the end of the stage.
+  STEP:{twos1:'1a',line1:'1b',pond1:'1b',threes:'2a',twos2:'2b',line2:'2c',pond2:'2c',finish:'3'},
+  explain:(S0,h,level)=>{const S={g:S0.g,c:S0.c},st=h.st,key=h.goal.key,T1=h.train.T,F0=TM.fin(S);
+    if(st==='D')return {head:'Reopen one pond',why:'The two finished ponds are across from each other. Reopening one lets two ponds be finished side by side.'};
+    const reached=T=>st===1?TM.fin(T).length>0:st===3?isSolved(T):TM.side(TM.fin(T));
+    let T=T1;for(let k=0;k<10&&!reached(T);k++)T=TM.hint(T,level).train.T;
+    const col=(X,b)=>X.c[TM.cells[b][0]],nm=b=>BNAME[b],cn=c=>CNAME[c],step=TM.STEP[key]+' \u00b7 ';
+    if(st===3){const R=[0,1,2,3].filter(b=>!F0.includes(b));
+      return {head:step+'Last two ponds',why:`The ${nm(R[0])} pond becomes ${cn(col(T,R[0]))} and the ${nm(R[1])} pond ${cn(col(T,R[1]))}. `+(reached(T1)?'This trade sends the last frogs home.':'This hop lines up their numbers for the last trade.')}}
+    const F=TM.fin(T).filter(b=>!F0.includes(b)),b=st===2?(F.find(x=>NEI4[F0[0]].includes(x))??F[0]):F[0],c=col(T,b);
+    const head=step+(st===1?'First':'Second')+` pond: ${cn(c)}, ${nm(b)}`,pre=st===2?`It touches the finished ${cn(col(S,F0[0]))} pond, which stays as it is. `:'';
+    const inPond=(X,q)=>TM.cells[q].filter(i=>X.c[i]===c),other=X=>[0,1,2,3].find(q=>q!==b&&!F0.includes(q)&&inPond(X,q).length===2);
+    const lined=X=>{const y=other(X);if(y===undefined||inPond(X,b).length!==2)return false;
+      const out=TM.cells[b].filter(i=>X.c[i]!==c).map(i=>X.g[i]).sort().join(),inn=inPond(X,y).map(i=>X.g[i]).sort().join();return out===inn};
+    let why;
+    if(reached(T1))why=`This trade brings the last two ${cn(c)} frogs in.`;
+    else if(key==='threes')why=`Three of one color in a pond gets in the way of two and two. This hop breaks up a three.`;
+    else if(key==='twos1'||key==='twos2'){const y=other(T1);why=y!==undefined&&inPond(T1,b).length===2?`After this hop there are two ${cn(c)} frogs here and two in the ${nm(y)} pond.`:`This hop gathers the ${cn(c)} frogs toward two here and two in one other pond.`}
+    else why=`The two ${cn(c)} frogs outside must carry the same numbers as the two frogs they replace. `+(lined(T1)&&TM.stage(T1)===st&&TM.help(T1,TM.LEVEL[level]===2?2:1)===1?'After this hop they do, and one trade brings them in.':'This hop works toward that.');
+    return {head,why:pre+why,pond:b,color:c,lined:lined(T1)}},
   // Best move: a truly best move; one that is also a hop of the method if there is one, the simplest kind first
   best:S0=>{const S={g:S0.g,c:S0.c,moveset:'all'},d=dist4(S),R=[1,2].map(mx=>TM.plan(S,mx));
     const info=R[0].moves.map((m,j)=>{const T=after(S,m);return {m:TM.norm(S,m),T,cat:TM.cat(m),fit:R.map(r=>r.first.has(j)),best:dist4(T)===d-1}});
@@ -1055,7 +1086,7 @@ if(typeof document==='undefined'){ // self-test under node
   }
   console.log('self-test ok');
 }else{
-  let S,sel=null,opts=[],oi=0,tip='',tiles=[],busy=false,sound=true,actx=null,plan=null,loan=new Set(),method='box',teachOn=false,help=(()=>{try{return localStorage.getItem('hoppaku-help')==='inter'?'inter':'simple'}catch(e){return 'simple'}})(),cb=(()=>{try{return localStorage.getItem('hoppaku-cb')==='1'}catch(e){return false}})(),skin=DEFAULT_SKIN,brief=false,hopMap=null,hopKind=null,lastS=null,lastG=null,anims=[];
+  let S,sel=null,opts=[],oi=0,tip='',tiles=[],busy=false,sound=true,actx=null,plan=null,loan=new Set(),method='box',teachOn=false,walk=false,help=(()=>{try{return localStorage.getItem('hoppaku-help')==='inter'?'inter':'simple'}catch(e){return 'simple'}})(),cb=(()=>{try{return localStorage.getItem('hoppaku-cb')==='1'}catch(e){return false}})(),skin=DEFAULT_SKIN,brief=false,hopMap=null,hopKind=null,lastS=null,lastG=null,anims=[];
   document.body.classList.toggle('frogs',skin==='frogs');
   const $=id=>document.getElementById(id),board=$('board'),links=$('links'),fx=$('fx'),banner=$('banner'),wrap=$('boardwrap');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1136,7 +1167,7 @@ if(typeof document==='undefined'){ // self-test under node
     $('back').hidden=$('fwd').hidden=!D;
     if(D){$('back').disabled=!D.hist.length;$('fwd').disabled=over&&!D.fut.length}
     $('suggest').disabled=!!over||(!D&&solved)||!!(D&&D.link)||(!D&&N!==4);
-    const four=!D&&N===4;$('suggest').textContent=D?'Suggest':'Best move';$('teach').hidden=!four;$('methrow').hidden=!four;for(const x of ['box','pair','v1'])$('meth-'+x).setAttribute('aria-pressed',method===x);$('cb-on').setAttribute('aria-pressed',cb);$('jump-on').setAttribute('aria-pressed',jumps);$('jump-off').setAttribute('aria-pressed',!jumps);$('cb-off').setAttribute('aria-pressed',!cb);$('teach').textContent=teachOn?'Stop teaching':'Teach me';$('duelrow').hidden=!D;$('teach').disabled=solved;
+    const four=!D&&N===4;$('suggest').textContent=D?'Suggest':'Best move';$('teach').hidden=!four;$('methrow').hidden=!four;for(const x of ['box','pair','v1'])$('meth-'+x).setAttribute('aria-pressed',method===x);$('cb-on').setAttribute('aria-pressed',cb);$('jump-on').setAttribute('aria-pressed',jumps);$('jump-off').setAttribute('aria-pressed',!jumps);$('cb-off').setAttribute('aria-pressed',!cb);$('teach').textContent=teachOn?(walk?'Stop helping':'Stop teaching'):'Teach me';$('duelrow').hidden=!D;$('teach').disabled=solved;
     $('scrrow').hidden=!!D;$('newduel').hidden=!D;$('scrseg').hidden=N!==4;$('scrlabel').textContent=N===4?'Scramble with this many trades':'A new board, well shuffled';
     const link=!!(D&&D.link),myTurn=link&&side(D)===D.me&&!over,madeMove=link&&D.codes.length>D.sent;
     $('send').hidden=!link;$('friend-chal').disabled=!!D;
@@ -1377,11 +1408,11 @@ if(typeof document==='undefined'){ // self-test under node
     draw();
   };
   // one hop of the three-stage method, with the stage and the goal
-  function showTrain(){const h=TM.hint(S,help);show(h.train.m,`<span class="step">${h.label}</span><br>${TM.act(h.train.m)}`);brief=true;draw()}
+  function showTrain(){const h=TM.hint(S,help),e=TM.explain(S,h,help);show(h.train.m,`<span class="step">${e.head}</span><br>${e.why}<br><strong>${TM.act(h.train.m)}</strong>`);brief=true;draw()}
   function showTeach(){
     if(busy||S.duel||N!==4||isSolved(S)){teachOn=false;return}
     const key=stateKey(S);let k=plan?plan.steps.findIndex(st=>st.before===key):-1;
-    if(method==='box'){showTrain();return}
+    if(walk||method==='box'){showTrain();return}
     if(k<0||plan.method!==method){plan=method==='pair'?pairsPlan(S):teachPlan(S);plan.method=method;k=0}
     const st=plan.steps[k];
     show(st.m,`<span class="step">Step ${k+1} of ${plan.steps.length}.</span> ${st.text} `);
@@ -1389,7 +1420,7 @@ if(typeof document==='undefined'){ // self-test under node
     if(loan.size)tip+=`Gold ring: ${[...loan].map(i=>`the ${CNAME[S.c[i]]} ${S.g[i]} (in ${bn(S,box(i))})`).join(', ')}, away from home until the dance ends. `;
     draw();
   }
-  $('teach').onclick=()=>{menuClose();if(tut)tutEnd();if(teachOn){teachOn=false;reset();draw();return}teachOn=true;if(S.daily)S.daily.helped=true;stat('teach-'+(method==='v1'?'1234':method));showTeach()};
+  $('teach').onclick=()=>{menuClose();if(tut)tutEnd();if(teachOn){teachOn=false;reset();draw();return}teachOn=true;walk=false;if(S.daily)S.daily.helped=true;stat('teach-'+(method==='v1'?'1234':method));showTeach()};
   for(const x of ['box','pair','v1'])$('meth-'+x).onclick=()=>{method=x;plan=null;if(teachOn){menuClose();showTeach()}else{reset();draw()}};
   for(const x of ['tiles','frogs'])$('look-'+x).onclick=()=>{menuClose();skin=x;stat('look-'+x);document.body.classList.toggle('frogs',skin==='frogs');draw()};
   $('back').onclick=()=>{const D=S.duel;if(busy||!D||!D.hist.length)return;
@@ -1446,11 +1477,11 @@ if(typeof document==='undefined'){ // self-test under node
   $('hint-btn').onclick=()=>{const D=!!S.duel,four=!D&&N===4,off=!four||isSolved(S);
     $('hint-best').textContent=D?'Suggest':'Best move';$('hint-best').disabled=D?$('suggest').disabled:off;
     for(const x of ['simple','inter']){$('hint-'+x).hidden=D;$('hint-'+x).disabled=off;$('hint-'+x).classList.toggle('primary',four&&help===x)}
-    $('hint-note').hidden=!four;$('hint-big').hidden=D||four;$('hints').hidden=false;$('hint-btn').setAttribute('aria-expanded','true')};
+    $('hint-note').hidden=!four;$('hint-stop').hidden=!(teachOn&&four);$('hint-big').hidden=D||four;$('hints').hidden=false;$('hint-btn').setAttribute('aria-expanded','true')};
   $('hint-close').onclick=hintClose;$('hints').addEventListener('click',e=>{if(e.target.id==='hints')hintClose()});
-  $('hint-best').onclick=()=>{hintClose();$('suggest').onclick()};
+  $('hint-best').onclick=()=>{hintClose();$('suggest').onclick()};$('hint-stop').onclick=()=>{hintClose();teachOn=false;reset();draw()};
   for(const x of ['simple','inter'])$('hint-'+x).onclick=()=>{hintClose();if(tut)tutEnd();if(busy||S.duel||N!==4||isSolved(S))return;
-    help=x;try{localStorage.setItem('hoppaku-help',x)}catch(e){}teachOn=false;if(S.daily)S.daily.helped=true;stat('help-'+x);showTrain()};
+    help=x;try{localStorage.setItem('hoppaku-help',x)}catch(e){}teachOn=true;walk=true;if(S.daily)S.daily.helped=true;stat('help-'+x);showTrain()};
   $('puzzles').addEventListener('click',e=>{if(e.target.id==='puzzles')puzClose()});
   // ---- first-time tutorial: a fixed two-move puzzle, played with a glowing guide
   let tut=null;
