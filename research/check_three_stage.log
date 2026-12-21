@@ -1,0 +1,8 @@
+stage3 0:12 1:48 2:80 3:16 
+stage2 0:156 1:576 2:992 3:1472 4:1088 5:576 
+stage1 0:4932 1:17624 2:48468 3:10828 4:1092 
+diagonal 72 recovery cost 3..5 optimum 3..4 favorable non-diagonal after first box worse 0
+forced diagonal 280 max 6 any diagonal route recovery max 8
+favorable max 9 count 1088 mean 6.22381
+adversarial max 11 count 256 mean 7.45583
+nearestdiag (not already diagonal) 1312 max across all routes 11
