@@ -319,7 +319,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
  </div>
 </div>
 
-<footer id="foot">Hoppaku &middot; beta 0.9 &middot; created by Nick Howgrave-Graham &middot; <a href="https://hoppaku.com/about.html" target="_blank" rel="noopener">About</a></footer>
+<footer id="foot"><span style="display:block;margin-bottom:6px;font-size:14px">Get the frogs home. Every hop keeps the Sudoku valid.</span>Hoppaku &middot; beta 0.9 &middot; created by Nick Howgrave-Graham &middot; <a href="https://hoppaku.com/about.html" target="_blank" rel="noopener">About</a></footer>
 </main>
 <script>
 const LIDS=["M 67.47,12.40 C 60.07,20.46 59.20,23.50 61.37,35.91 68.77,36.78 71.60,37.43 79.22,31.12 80.32,18.27 77.26,8.49 67.47,12.40 Z", "M 124.05,10.88 C 119.91,20.02 117.95,22.85 122.53,34.82 129.49,37.00 133.19,37.65 138.85,31.34 139.07,22.63 138.23,9.77 124.05,10.88 Z"];
@@ -1081,7 +1081,8 @@ if(typeof document==='undefined'){ // self-test under node
       else{const e=duelEffect(S,m);
         msg=`${tip}<strong>${moveText(m)}.</strong> ${K.label[0]} ${K.strict?'progress ':''}${fmt(e.d[0])}, ${K.label[1]} ${fmt(e.d[1])}${[0,1].map(q=>e.lines[q]?'; completes a '+K.unit[q]+' for '+fmt(e.lines[q]):'').join('')}${e.blocks?'; completes a pond for '+fmt(K.bonus*e.blocks):''}.`}
     }
-    else if(solved&&S.daily&&S.moves)msg=`${tip}<strong>Today's ${TIERS[S.daily.tier].name.toLowerCase()} puzzle solved in ${S.moves} ${S.moves===1?'move':'moves'}</strong> (best ${S.daily.par})${S.moves<=S.daily.par?'. Perfect!':'.'} A new one tomorrow. <button class="btn" id="share-btn">Share</button>`;
+    else if(solved&&S.daily&&S.moves)msg=`${tip}<strong>Today's ${TIERS[S.daily.tier].name.toLowerCase()} puzzle solved in ${S.moves} ${S.moves===1?'move':'moves'}</strong> (best ${S.daily.par})${S.moves<=S.daily.par?(S.daily.helped?', with a hint.':'. Perfect!'):'.'} ${(()=>{const d=dailyDone(),nx=['easy','medium','hard'].find(t=>t!==S.daily.tier&&!d[S.daily.key+'|'+t]);
+      return nx?`<button class="btn" id="next-daily" data-tier="${nx}">Play today's ${TIERS[nx].name}</button>`:'All three done. New ones tomorrow.'})()} <button class="btn" id="share-btn">Share</button>`;
     else if(solved&&S.chalBy!==undefined&&S.moves)msg=`<strong>Challenge solved in ${S.moves} ${S.moves===1?'move':'moves'}${S.par!=null?' (best '+S.par+')':''}!</strong> ${S.chalBy!=null?(S.moves<S.chalBy?`You beat your friend's ${S.chalBy} \u{1F438}. `:S.moves===S.chalBy?`You matched your friend's ${S.chalBy}. `:`Your friend did it in ${S.chalBy}. `):''}New Puzzle for one of your own.`;
     else if(S.making&&sel===null)msg=tip||(solved?`<strong>Make a challenge \u{1F438}</strong> This board is finished. Mix it up with a few moves, then press <strong>Send challenge</strong>. Your friend has to get it back.`:`<strong>Make a challenge \u{1F438}</strong> Mix it up a little more, or press <strong>Send challenge</strong>.`);
     else if(solved&&S.madeBy!==undefined&&S.moves)msg=`<strong>You got it back in ${S.moves} ${S.moves===1?'move':'moves'}${S.par!=null?' (best '+S.par+')':''}!</strong> ${S.madeBy?`Your friend mixed it up with ${S.madeBy}. `:''}Challenge a friend (in the menu) to send one back.`;
@@ -1374,6 +1375,7 @@ if(typeof document==='undefined'){ // self-test under node
     if(e.target.id==='tut-skip'){stat('tutorial-skip');tutEnd();reset();draw()}
     if(e.target.id==='tut-play'){tutEnd();const mode=S.mode;S=soloFresh(5,N,S.moveset);S.mode=mode;stat('shuffle');reset();draw()}
     if(e.target.id==='tut-easy')startDaily('easy');
+    if(e.target.id==='next-daily')startDaily(e.target.dataset.tier);
     if(e.target.id==='share-btn'){stat('daily-share');share()}
   });
   $('puz-tut').onclick=tutStart;
