@@ -235,7 +235,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
     <button class="btn" id="hint-inter">Help me (intermediate)</button>
     <button class="btn" id="hint-best">Best move</button>
   </div>
-  <p id="hint-note" style="margin:0;line-height:1.5;color:var(--mute);font-size:14.5px"><strong>Help me</strong> shows the next hop of the three-stage method and its goal. Simple uses only small trades; intermediate also uses diagonal partners. <strong>Best move</strong> shows a hop that gets you one step closer to solved.</p>
+  <p id="hint-note" style="margin:0;line-height:1.5;color:var(--mute);font-size:14.5px"><strong>Help me</strong> shows the next hop of the three-stage method and its goal. Simple uses only small trades; intermediate also uses diagonal partners. <strong>Best move</strong> shows a hop that gets you one step closer to solved, and how many moves are left.</p>
   <p id="hint-big" hidden style="margin:0;line-height:1.5;color:var(--mute);font-size:14.5px">Hints are for the 4&nbsp;&times;&nbsp;4 game. Nobody knows the best moves here yet.</p>
  </div>
 </div>
@@ -331,7 +331,7 @@ details p{margin:8px 0 0;max-width:62ch}
   <p><strong>The buttons.</strong> Under the board are the three ways tiles can travel (Rows, Columns, Boxes) and &#9654;, which makes the trade; below them, Undo, Redo and New Puzzle (a fresh board). Hint, at the top, offers Help me and Best move. Everything else is in the menu (&#9776;): Best move, Teach me, how hard to scramble, board size, the look, the duels and sound.</p>
   <p><strong>How a move works.</strong> Tap a tile, then a tile showing a different number. The game finds the closed set of those two numbers around your first tile, where every row, column and box it touches holds one of each, and swaps them across the whole set &mdash; so the frogs that must hop to keep the board a valid Sudoku do, and lazy frogs stay put. One move is one closed set; a separate closed set of the same two numbers elsewhere is a move of its own. The tiles can move along rows, along columns, or within boxes; only rows and columns carry colors into another box.</p>
   <p><strong>Solo.</strong> Make every box a single color; which color goes in which box is up to you. The 6 × 6 and 9 × 9 boards are experimental: every puzzle there can be solved, but there are no hints, because nobody knows the best moves yet.</p>
-  <p><strong>Hints (4 × 4).</strong> The game knows the exact distance to solved from every 4 × 4 position, and no position is more than 8 moves away. Best move shows a move that gets one step closer. Help me (under Hint) shows one move of a method a person can follow, with its goal; Teach me does the same after every trade until you press Stop teaching in the menu.</p>
+  <p><strong>Hints (4 × 4).</strong> The game knows the exact distance to solved from every 4 × 4 position, and no position is more than 8 moves away. Best move shows a move that gets one step closer, and how many are left. Help me (under Hint) shows one move of a method a person can follow, with its goal; Teach me does the same after every trade until you press Stop teaching in the menu.</p>
   <p><strong>How a hop works.</strong> A hop swaps two numbers. With Columns, if the two numbers sit side by side in the top pond and in the bottom pond, the two ponds trade those frogs and nothing else moves. With Rows, the same when one number sits above the other in both ponds. A Boxes hop moves no frog out of its pond, and is how you line numbers up.</p>
   <p><strong>How to solve it.</strong></p>
   <ol>
@@ -1372,7 +1372,7 @@ if(typeof document==='undefined'){ // self-test under node
     menuClose();if(tut)tutEnd();if(busy)return;teachOn=false;reset();
     if(S.daily)S.daily.helped=true; // using Best move on a daily is allowed, but the shared result marks it
     if(S.duel){const m=bestDuelMove(S);if(m)show(m,'Suggestion. ');else tip='No move helps the side to move. Suggestion: pass.'}
-    else if(N===4){stat('best-move');const b=TM.best(S);show(b.m,`<span class="step">Best move</span><br>${TM.act(b.m)}`);brief=true}
+    else if(N===4){stat('best-move');const b=TM.best(S);show(b.m,`<span class="step">Best move · ${b.dist} ${b.dist===1?'move':'moves'} from solved</span><br>${TM.act(b.m)}`);brief=true}
     else tip='Hints are for the 4 \u00d7 4 game. Nobody knows the best moves here yet. ';
     draw();
   };
