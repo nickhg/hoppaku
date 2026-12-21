@@ -77,3 +77,19 @@ The code and data in this folder are under the MIT license (see LICENSE).
 - `extreme.cpp`: breadth-first search over the whole all-even stratum in the table decomposition. `g++ -O2 -std=c++17 extreme.cpp -o extreme && ./extreme` prints `total 15966720 components 23329 isolated 23328 largest 15943392` in a few seconds (about 300 MB of memory). This file was rewritten on 19 December 2026; the 18 December original was not kept.
 - `mycount.py` (needs numpy): the census, prints `census 15966720`.
 - `iso.c` with `tabs.h`: the isolated count by a separate program, prints `total 15966720 isolated 23328`. `gcc -O2 iso.c -o iso && ./iso`.
+
+## Additions, 21 December 2026
+
+### Contact
+Questions and corrections: feedback@hoppaku.com.
+
+### The exchange rule and the restricted versions of the three-stage method (4x4)
+Run these from this folder; several read the earlier files here.
+- `exchange4.py`, `partner4.py`, `clean4.py`, `bestfit4.py`, `levels4.py`, `irreversible4.py`: the exchange rule in a band or stack of two boxes, the classification of two-number trades (no tile changes box, four tiles move, eight move and four change box, eight change box), and the stage bounds when only the smaller trades are allowed. They build on `never_disturb4.py`.
+- `help64.py`: an independent check of the same numbers (reads `nd4.py` for the grids and moves only). Output in `help64.out`: four-tile trades only give best possible at most 9 (mean 6.82), stages 6, 5, 3 and a worst case of 13; adding the eight-tile trades in which four change box gives 9 (mean 6.61), stages 6, 5, 3 and a worst case of 12.
+
+### Checks that run on the game's own code
+`mklib.sh ../index.html lib.js` writes the game's script up to its self-test into `lib.js`; the programs below load it.
+- `gen_help.js`: builds the game's Help-me table from the game's own moves and prints the stage histograms (a third computation of the numbers above). `node gen_help.js lib.js > help64.txt`.
+- `help_text_check.js`: follows Help me through random games and tests every claim in every hint sentence against the boards before and after the hop. `node help_text_check.js lib.js 1500`.
+- `shuffle_stats.js`, `hops.js`: how the 6x6 and 9x9 shuffles deal. `hops6.out` and `hops9.out`: with the quality check switched off, a pond of one color still turns up on 6x6 at 40, 60 and 150 hops (9, 15 and 8 deals in 20,000, 20,000 and 5,000); with the check, none in 30,000 deals on 6x6 or 4,000 on 9x9.

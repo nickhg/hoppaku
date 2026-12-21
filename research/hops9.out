@@ -1,0 +1,7 @@
+9x9 no check, 5 hops                           deals   2000 | pond of one color   312 | N-1 or N of a color   317 | fails the check  98.6% | largest group {"3":2,"4":26,"5":281,"6":330,"7":1044,"8":5,"9":312} | 7 ms
+9x9 no check, 12 hops                          deals   2000 | pond of one color     6 | N-1 or N of a color    10 | fails the check  55.9% | largest group {"2":1,"3":165,"4":717,"5":746,"6":244,"7":117,"8":4,"9":6} | 13 ms
+9x9 no check, 20 hops                          deals   2000 | pond of one color     0 | N-1 or N of a color     0 | fails the check  21.8% | largest group {"3":497,"4":1067,"5":361,"6":69,"7":6} | 21 ms
+9x9 no check, 40 hops                          deals   2000 | pond of one color     0 | N-1 or N of a color     0 | fails the check  12.2% | largest group {"2":1,"3":754,"4":1002,"5":217,"6":24,"7":2} | 39 ms
+9x9 no check, 80 hops                          deals   2000 | pond of one color     0 | N-1 or N of a color     0 | fails the check  10.2% | largest group {"2":2,"3":736,"4":1059,"5":186,"6":17} | 76 ms
+9x9 no check, 150 hops                         deals    500 | pond of one color     0 | N-1 or N of a color     0 | fails the check  10.2% | largest group {"3":188,"4":261,"5":47,"6":4} | 141 ms
+9x9 the game (New Puzzle)                      deals   4000 | pond of one color     0 | N-1 or N of a color     0 | fails the check   0.0% | largest group {"2":3,"3":1626,"4":2371} | 87 ms

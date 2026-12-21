@@ -1,0 +1,35 @@
+exchange rule holds for every trade of every grid: True
+  (component size, mode, pond pairs that trade): [((4, 'C', 0), 768), ((4, 'C', 1), 768), ((4, 'R', 0), 768), ((4, 'R', 1), 768), ((8, 'C', 1), 384), ((8, 'C', 2), 576), ((8, 'R', 1), 384), ((8, 'R', 2), 576)]
+wanted trade (pond pair, two numbers), all grids: {'none': 2304, 'small': 1536, 'double': 2304, 'clean8': 768}
+classification, in Columns words (for Rows swap row/col):
+   (('col', 'col'), 'none') 2304
+   (('diag', 'diag'), 'clean8') 768
+   (('diag', 'diag'), 'double') 768
+   (('diag', 'row'), 'double') 1536
+   (('row', 'row'), 'small') 1536
+set-up hops before a clean trade (small or clean8): [(0, 2304), (1, 3840), (2, 768)]
+set-up hops before a small trade: [(0, 1536), (1, 3840), (2, 1536)]
+small-trade set-up, by starting picture (Columns words) and whether the visible rule gives it in one hop:
+   (('col', 'col'), 'needs two') 768
+   (('col', 'col'), 'rule hop works') 1536
+   (('diag', 'diag'), 'needs two') 768
+   (('diag', 'diag'), 'rule hop works') 768
+   (('diag', 'row'), 'rule hop works') 1536
+classes 82944
+Simple : solvable True | optimal worst 9 mean 6.820 hist [(0, 12), (1, 32), (2, 160), (3, 520), (4, 2304), (5, 6848), (6, 17636), (7, 30184), (8, 24000), (9, 1248)]
+   stage 1 [(1, 6160), (2, 23496), (3, 28368), (4, 18496), (5, 1364), (6, 128)] | stage 2 [(1, 384), (2, 1024), (3, 1248), (4, 1408), (5, 640)] all reach True | stage 3 [(1, 32), (2, 80), (3, 32)] all reach True | diagonal to side-by-side [(2, 72)]
+   bad ties: steered worst 13 (64 classes) mean 8.686 over 82872 | as played worst 13 (64 classes) mean 8.682 over 82944 | diagonal classes worst 5
+   good ties: steered worst 10 (352 classes) mean 7.128 over 82872 | as played worst 10 (352 classes) mean 7.126 over 82944 | diagonal classes worst 5
+   a best move is also a method move: [(1, 45860, 78012), (2, 4512, 4704), (3, 128, 144), ('D', 56, 72)]
+Intermediate : solvable True | optimal worst 9 mean 6.607 hist [(0, 12), (1, 48), (2, 200), (3, 752), (4, 3056), (5, 8748), (6, 20400), (7, 31392), (8, 17792), (9, 544)]
+   stage 1 [(1, 9032), (2, 23216), (3, 34384), (4, 10036), (5, 1216), (6, 128)] | stage 2 [(1, 576), (2, 992), (3, 1472), (4, 1088), (5, 576)] all reach True | stage 3 [(1, 48), (2, 80), (3, 16)] all reach True | diagonal to side-by-side [(2, 72)]
+   bad ties: steered worst 12 (912 classes) mean 8.308 over 82872 | as played worst 12 (912 classes) mean 8.304 over 82944 | diagonal classes worst 5
+   good ties: steered worst 10 (160 classes) mean 6.992 over 82872 | as played worst 10 (160 classes) mean 6.990 over 82944 | diagonal classes worst 5
+   a best move is also a method move: [(1, 48236, 78012), (2, 4704, 4704), (3, 144, 144), ('D', 56, 72)]
+Any hop : solvable True | optimal worst 8 mean 5.704 hist [(0, 12), (1, 72), (2, 468), (3, 2236), (4, 9140), (5, 22376), (6, 27328), (7, 17472), (8, 3840)]
+   stage 1 [(1, 17624), (2, 48468), (3, 10828), (4, 1092)] | stage 2 [(1, 576), (2, 992), (3, 1472), (4, 1088), (5, 576)] all reach True | stage 3 [(1, 48), (2, 80), (3, 16)] all reach True | diagonal to side-by-side [(2, 72)]
+   bad ties: steered worst 11 (256 classes) mean 7.464 over 82592 | as played worst 11 (256 classes) mean 7.456 over 82944 | diagonal classes worst 5
+   good ties: steered worst 9 (1088 classes) mean 6.229 over 82592 | as played worst 9 (1088 classes) mean 6.224 over 82944 | diagonal classes worst 5
+   a best move is also a method move: [(1, 52620, 78012), (2, 4704, 4704), (3, 144, 144), ('D', 56, 72)]
+category-2 hops from one-pond classes that keep the pond: moves 6272 class edges 5376
+stage 2 and 3 distances equal, Intermediate vs any hop: True True

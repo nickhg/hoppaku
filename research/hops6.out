@@ -1,0 +1,8 @@
+6x6 no check, 2 hops                           deals  20000 | pond of one color 12879 | N-1 or N of a color 12879 | fails the check  64.4% | largest group {"2":91,"3":72,"4":6958,"6":12879} | 1 ms
+6x6 no check, 5 hops                           deals  20000 | pond of one color  3263 | N-1 or N of a color  3532 | fails the check  17.7% | largest group {"2":365,"3":3771,"4":12332,"5":269,"6":3263} | 2 ms
+6x6 no check, 12 hops                          deals  20000 | pond of one color   201 | N-1 or N of a color   765 | fails the check   3.8% | largest group {"2":1304,"3":11398,"4":6533,"5":564,"6":201} | 4 ms
+6x6 no check, 20 hops                          deals  20000 | pond of one color    36 | N-1 or N of a color   508 | fails the check   2.5% | largest group {"2":1577,"3":12766,"4":5149,"5":472,"6":36} | 6 ms
+6x6 no check, 40 hops                          deals  20000 | pond of one color     9 | N-1 or N of a color   524 | fails the check   2.6% | largest group {"2":1553,"3":12986,"4":4937,"5":515,"6":9} | 12 ms
+6x6 no check, 60 hops                          deals  20000 | pond of one color    15 | N-1 or N of a color   458 | fails the check   2.3% | largest group {"2":1678,"3":13076,"4":4788,"5":443,"6":15} | 16 ms
+6x6 no check, 150 hops                         deals   5000 | pond of one color     8 | N-1 or N of a color   115 | fails the check   2.3% | largest group {"2":369,"3":3324,"4":1192,"5":107,"6":8} | 35 ms
+6x6 the game (New Puzzle)                      deals  30000 | pond of one color     0 | N-1 or N of a color     0 | fails the check   0.0% | largest group {"2":2480,"3":20077,"4":7443} | 10 ms

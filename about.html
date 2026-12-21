@@ -10,7 +10,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>About Hoppaku — the frog Sudoku puzzle and its math</title>
-<meta name="description" content="Hoppaku: get the frogs home. Every hop keeps the Sudoku valid.">
+<meta name="description" content="About Hoppaku, a frog-and-Sudoku puzzle on a 4 × 4 board: how a hop works, why every puzzle can be solved in at most 8 hops, privacy, and how to send feedback.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -18,11 +18,14 @@
 <meta property="og:site_name" content="Hoppaku">
 <meta property="og:url" content="https://hoppaku.com/about.html">
 <meta property="og:title" content="About Hoppaku">
-<meta property="og:description" content="The frogs, the rules, and the mathematics behind Hoppaku — including its God's number.">
+<meta property="og:description" content="The frogs, the hops and the mathematics behind Hoppaku, including its God's number.">
 <meta property="og:image" content="https://hoppaku.com/og-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About Hoppaku">
+<meta name="twitter:description" content="The frogs, the hops and the mathematics behind Hoppaku, including its God's number.">
+<meta property="og:image:alt" content="Four colorful frogs on lily pads under the word Hoppaku">
 <meta name="twitter:image" content="https://hoppaku.com/og-v2.png">
 <style>
 :root{color-scheme:dark;--bg:#1d222c;--panel:#272e3b;--line:#3a4354;--ink:#eef1f6;--mute:#9aa5b8;--gold:#ffd34d}
@@ -52,29 +55,34 @@ footer{margin-top:40px;color:var(--mute);font-size:14px}
 <a class="play" href="./">Play Hoppaku</a>
 
 <h2>The game</h2>
-<p>The board is a finished Sudoku, and every number is a frog sitting on a lily pad. The frogs come in colors, and the goal is simple: get every pond (every box of the Sudoku) back to a single color.</p>
-<p>A move picks two numbers and swaps them. The catch is that the board must stay a valid Sudoku the whole time, so a swap can't just exchange two frogs: any other frogs that must hop to keep every row, column and box correct hop too, and lazy frogs stay put. Often that is just four frogs in a rectangle; sometimes more. You also choose how the frogs travel to their new pads: along rows, along columns, or staying inside their own pond.</p>
-<p>Each day there are three new 4&nbsp;&times;&nbsp;4 puzzles, the same for everyone: Easy, Medium and Hard. Each shows its <em>best</em> &mdash; the fewest moves it can be solved in.</p>
-
-<h2>The mathematics</h2>
-<p>Hoppaku is to a finished Sudoku what a Rubik's cube is to a colored cube: scramble it, then find your way home. The moves are rigid, they interact in surprising ways, and the set of positions has real structure.</p>
-<ul>
-<li><strong>Every 4&nbsp;&times;&nbsp;4 puzzle can be solved in at most 8 moves</strong>, and some need all 8. This is the puzzle's &ldquo;God's number&rdquo;, found by exhaustive search and checked independently.</li>
-<li>Up to renaming numbers and colors there are <strong>82,944</strong> genuinely different 4&nbsp;&times;&nbsp;4 positions. The game carries the exact distance to solved for every one of them, which is how <em>Best move</em> and the daily puzzles work.</li>
-<li>Not every arrangement of frogs can be reached. A parity rule, a little like the one that stops you swapping two stickers on a Rubik's cube, cuts the possibilities exactly in half.</li>
-<li>The larger boards are open. Nobody yet knows God's number for 6&nbsp;&times;&nbsp;6 or 9&nbsp;&times;&nbsp;9.</li>
-</ul>
-<p><strong>Which God's number?</strong> &ldquo;Solved&rdquo; can mean different things. Hoppaku counts a board as solved when every pond is a single color, whichever color it is &mdash; like a Rubik's cube where each face only has to be one color. That's the friendliest goal, and it gives God's number&nbsp;8. Stricter goals take more moves: requiring each pond to have its <em>own</em> color (the home coloring) needs up to&nbsp;<strong>10</strong>, and requiring every frog back in its exact starting cell, as if the board were a picture cut into 16 pieces, needs up to&nbsp;<strong>12</strong>. We chose the gentlest goal to keep the game approachable; a picture mode may arrive later.</p>
+<p>The main game is played on a 4&nbsp;&times;&nbsp;4 board: a finished Sudoku in which every number is a frog sitting on a lily pad. The board has four ponds of four frogs each, and the frogs come in four colors. The goal is simple: get every pond back to a single color.</p>
+<p>A hop picks two numbers and swaps them. The catch is that the board must stay a valid Sudoku the whole time, so a swap can't just exchange two frogs: any other frogs that must hop to keep every row, column and pond correct hop too, and lazy frogs stay put. Often that is just four frogs in a rectangle; sometimes more. You also choose how the frogs travel to their new pads: along rows, along columns, or staying inside their own pond.</p>
+<p>Each day there are three new 4&nbsp;&times;&nbsp;4 puzzles, the same for everyone: Easy, Medium and Hard. Each shows its <em>best</em> &mdash; the fewest hops it can be solved in.</p>
 <table>
 <tr><th>Daily tier</th><th>Best</th></tr>
-<tr><td>Easy</td><td>2 moves</td></tr>
-<tr><td>Medium</td><td>4 moves</td></tr>
-<tr><td>Hard</td><td>6 to 8 moves</td></tr>
+<tr><td>Easy</td><td>2 hops</td></tr>
+<tr><td>Medium</td><td>4 hops</td></tr>
+<tr><td>Hard</td><td>6 to 8 hops</td></tr>
 </table>
-<p>A write-up of the mathematics is in preparation.</p>
+<p>You can also mix up a finished board yourself and send it to a friend to get back, or play a friend head to head. Larger 6&nbsp;&times;&nbsp;6 and 9&nbsp;&times;&nbsp;9 boards are there as experimental extras.</p>
+
+<h2>The mathematics</h2>
+<p>Hoppaku is to a finished Sudoku what a Rubik's cube is to a colored cube: scramble it, then find your way home. The hops are rigid, they interact in surprising ways, and the set of positions has real structure.</p>
+<ul>
+<li><strong>Every 4&nbsp;&times;&nbsp;4 puzzle can be solved in at most 8 hops</strong>, and some need all 8. This is the puzzle's &ldquo;God's number&rdquo;, found by exhaustive search and checked independently.</li>
+<li>Up to renaming numbers and colors there are <strong>82,944</strong> genuinely different 4&nbsp;&times;&nbsp;4 positions. The game carries the exact distance to solved for every one of them, which is how <em>Best move</em> and the daily puzzles work.</li>
+<li><strong>Exactly half of all scrambles can be solved</strong>, on 4&nbsp;&times;&nbsp;4 and on 6&nbsp;&times;&nbsp;6. A parity rule, a little like the one that stops you swapping two stickers on a Rubik's cube, cuts the possibilities in half. The game only ever deals the solvable half.</li>
+<li>On 9&nbsp;&times;&nbsp;9 it depends on how the numbers are laid out: the share of scrambles that can be solved is not the same for every board.</li>
+<li>The 6&nbsp;&times;&nbsp;6 and 9&nbsp;&times;&nbsp;9 boards are experimental. Nobody yet knows their best hops, or their God's numbers.</li>
+</ul>
+<p><strong>Which God's number?</strong> &ldquo;Solved&rdquo; can mean different things. Hoppaku counts a board as solved when every pond is a single color, whichever color it is &mdash; like a Rubik's cube where each face only has to be one color. That's the friendliest goal, and it gives God's number&nbsp;8. Stricter goals take more hops: requiring each pond to have its <em>own</em> color (the home coloring) needs up to&nbsp;<strong>10</strong>, and requiring every frog back in its exact starting place, as if the board were a picture cut into 16 pieces, needs up to&nbsp;<strong>12</strong>. We chose the gentlest goal to keep the game approachable; a picture mode may arrive later.</p>
+<p>A write-up of the mathematics is in preparation. The programs that check the results are public: <a href="https://github.com/nickhg/hoppaku/tree/main/research">the research folder</a>.</p>
 
 <h2>Privacy</h2>
 <p>Hoppaku counts anonymous events, like &ldquo;puzzle solved&rdquo; or &ldquo;tutorial finished&rdquo;, to see what people enjoy and what&rsquo;s too hard. There are no cookies, no accounts and no IDs, and nothing about your games leaves your device. If your browser asks not to be tracked, nothing is sent at all, and you can switch stats off in the menu.</p>
+
+<h2>Feedback</h2>
+<p>Tell us what you think, what confused you, or what broke: <a href="mailto:feedback@hoppaku.com?subject=Hoppaku%20feedback">feedback@hoppaku.com</a>. In the game, <em>Send feedback</em> in the menu opens the same email with your board filled in.</p>
 
 <h2>Credits</h2>
 <p>Hoppaku was created by Nick Howgrave-Graham. The frog artwork and the original lily-pond game are his; the puzzle grew out of earlier explorations of Sudoku &ldquo;trades&rdquo;.</p>
