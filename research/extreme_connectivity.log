@@ -1,0 +1,6 @@
+Trial count: 5000
+Isolated trials skipped: 14
+Non-isolated grids normalized: 4986
+Trade counts: [(3, 1), (4, 2), (5, 7), (6, 20), (7, 42), (8, 76), (9, 101), (10, 158), (11, 225), (12, 302), (13, 360), (14, 432), (15, 497), (16, 523), (17, 430), (18, 419), (19, 387), (20, 305), (21, 281), (22, 158), (23, 103), (24, 84), (25, 44), (26, 16), (27, 10), (28, 3)]
+Maximum observed: 28
+Every table switch verified as a six-cell elementary trade.

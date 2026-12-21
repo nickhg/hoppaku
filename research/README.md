@@ -115,3 +115,8 @@ Run these from this folder; several read the earlier files here.
 
 - `orbit9.cpp`: canonical form and stabilizer of each grid under the 3,359,232 symmetries of the board, modulo relabeling. `g++ -O3 -fopenmp orbit9.cpp -o orbit9 && cat frozen_mixed_239.txt hits9.txt > all248.txt && ./orbit9 all248.txt`. The 248 grids lie in 77 orbits holding 181,958,400 isolated grids.
 - `orbit9.py`: an independent program for the same count; it also checks that every grid is isolated and that its profile has a grid with a proper trade. `python3 orbit9.py frozen_mixed_239.txt hits9.txt --witnesses nonisolated_witnesses.txt` (about 25 minutes; needs NumPy).
+
+### The giant extreme component is connected (added 21 December 2026)
+
+- `extreme_connect.py`: runs the three steps of the hand proof (make the stack maps parallel, equalize the band maps, equalize the stack maps) on random non-isolated grids of the all-even extreme profile, and checks every step with the general trade generator of `boxgroup.py`. `python3 extreme_connect.py 3000 5`: every grid reaches Grid B, in at most 28 trades.
+- `extreme_connectivity.py`, `extreme_connectivity.log`: an independent program for the same check.
