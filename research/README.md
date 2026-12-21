@@ -93,3 +93,13 @@ Run these from this folder; several read the earlier files here.
 - `gen_help.js`: builds the game's Help-me table from the game's own moves and prints the stage histograms (a third computation of the numbers above). `node gen_help.js lib.js > help64.txt`.
 - `help_text_check.js`: follows Help me through random games and tests every claim in every hint sentence against the boards before and after the hop. `node help_text_check.js lib.js 1500`.
 - `shuffle_stats.js`, `hops.js`: how the 6x6 and 9x9 shuffles deal. `hops6.out` and `hops9.out`: with the quality check switched off, a pond of one color still turns up on 6x6 at 40, 60 and 150 hops (9, 15 and 8 deals in 20,000, 20,000 and 5,000); with the check, none in 30,000 deals on 6x6 or 4,000 on 9x9.
+
+### Color-layer loop groups and the three-stage method (added 21 December 2026)
+- `hol.py`, `hol.g`: loop generators of the color layer and their group orders (GAP). `python3 hol.py 2 2 all out.g`, then GAP with `INFILE` set to `out.g`. For 9x9, `grids9.txt` lists the grids used.
+- `holonomy.py`, `holonomy9.py`, `holonomy9_samples.py` (need sympy): a second, independent computation of the same groups.
+- `extreme_iso_grids.py`: lists the 23,328 trade-isolated grids of the all-even extreme profile from the table decomposition.
+- `lowmix.cpp`: the near-uniform 9x9 sampler used for the isolated-grid density and the per-profile witnesses.
+- `ez.py`: samples the Eppstein-Zhang family and checks validity and its six-cell trades.
+- `human4.py`, `stages4.py`, `pattern4.py`, `diagonal4.py`: the three-stage method on the 82,944 classes (stage lengths, what a player can see, and the case of two finished boxes on a diagonal). They build on `irreversible4.py`.
+- `irr4.py`, `human57.py`, `goals57.py`: independent checks of the same results (read `nd4.py` and `nd4_staged.py` for the model only).
+- `six_rate.cpp`: level sizes and expansion rate for the 6x6 both-extreme type, free goal. `g++ -O3 -std=c++17 six_rate.cpp -o six_rate && ./six_rate 4 0`.
