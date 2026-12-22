@@ -120,3 +120,4 @@ Run these from this folder; several read the earlier files here.
 
 - `extreme_connect.py`: runs the three steps of the hand proof (make the stack maps parallel, equalize the band maps, equalize the stack maps) on random non-isolated grids of the all-even extreme profile, and checks every step with the general trade generator of `boxgroup.py`. `python3 extreme_connect.py 3000 5`: every grid reaches Grid B, in at most 28 trades.
 - `extreme_connectivity.py`, `extreme_connectivity.log`: an independent program for the same check.
+- `extreme_count.py`: the number of normalized grids of the all-even extreme profile, 15,966,720, counted over functions and again over the 36 x 36 pairs of fiber partitions.
