@@ -212,12 +212,12 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
     <li><strong>Boxes:</strong> each frog stays inside its own pond (a pond is one box of the Sudoku). No pond changes color, so this is the way to rearrange numbers to set up a later move.</li>
   </ul>
   <p>The smallest trade moves four frogs. With Columns, if the two numbers sit side by side in the top pond and in the bottom pond, the two ponds trade those frogs and nothing else hops. With Rows, the same when one number sits above the other in both ponds. A Boxes move takes no frog out of its pond.</p>
-  <p><strong>Boards.</strong> The 4 &times; 4 board uses 1 to 4 and is the place to start. The 6 &times; 6 and 9 &times; 9 boards (in the menu) are experimental: every puzzle there can be solved. On 6 &times; 6, Help me walks you through one pond at a time; neither board has a Best move, because nobody knows the best moves there yet.</p>
+  <p><strong>Boards.</strong> The 4 &times; 4 board uses 1 to 4 and is the place to start. The 6 &times; 6 and 9 &times; 9 boards (in the menu) are experimental: every puzzle there can be solved. Help me walks you through them one pond at a time; neither has a Best move, because nobody knows the best moves there yet.</p>
   <p><strong>Daily puzzles.</strong> Every day there are three new 4 &times; 4 puzzles, the same for everyone, in <strong>Daily</strong> (the button at the top): Easy can be solved in 2 moves, Medium in 4, Hard in 6, 7 or 8. That is the fewest possible &mdash; the <em>best</em> &mdash; and a tick marks the ones you've solved today.</p>
   <p><strong>Tutorial and sharing.</strong> The first time you open the game, a short tutorial walks you through a two-move puzzle; you can replay it from <strong>Daily</strong>. After a daily puzzle, Share (also in Daily) copies your results for the day, ready to paste.</p>
   <p><strong>Color-blind markings.</strong> Turn these on in the menu and every frog also carries a shape for its color (circle, triangle, square, diamond and so on), so you can match families without relying on color.</p>
   <p><strong>Undo, Redo, New Puzzle.</strong> Undo and Redo step back and forward through your moves. New Puzzle deals a fresh board. The frogs jump to their places each time; you can turn that off in the menu.</p>
-  <p><strong>Want a hint?</strong> <strong>Hints</strong> (the button at the top) offers two. <em>Help me</em> walks you through a method you can learn, one move after another, saying which pond and color each move is for, until the board is solved, you tap the board or you press Stop helping. It works on 4 &times; 4 and 6 &times; 6, and the Hints page sets out the plan it follows. <em>Best move</em>, on 4 &times; 4, shows a move that gets you one step closer to solved, and how many are left. The game knows the exact distance to solved from every 4 &times; 4 position, and none is more than 8 moves away.</p>
+  <p><strong>Want a hint?</strong> <strong>Hints</strong> (the button at the top) offers two. <em>Help me</em> walks you through a method you can learn, one move after another, saying which pond and color each move is for, until the board is solved, you tap the board or you press Stop helping. It works on every board, and the Hints page sets out the plan it follows. <em>Best move</em>, on 4 &times; 4, shows a move that gets you one step closer to solved, and how many are left. The game knows the exact distance to solved from every 4 &times; 4 position, and none is more than 8 moves away.</p>
   <p><strong>Challenge a friend</strong> (in the menu). You get a finished board: mix it up with a few moves and press Send challenge. Your friend opens the link and has to get it back.</p>
   <p><strong>Rows v columns</strong> (in the menu). Two players, two moves per turn, fifteen turns each, moves of at most 8 frogs. A row that becomes one color from end to end is a point for Rows, a column a point for Columns, and a one-color pond is 2 points for whoever completes it. After any score the board celebrates, then the colors are dealt again at random. A fresh deal never has a row, column or pond already complete, but one may be a single move away: that is the luck of the game. The number in brackets is progress, the biggest one-color group in each of that side's lines added up; it settles a game that ends level. A move may not bring back a position seen since the last shuffle. Forward plays the next move for whichever side is to move, so you can watch a duel; Back steps backwards.</p>
   <p style="color:var(--mute)">What the game is, the mathematics behind it and how to reach us: <a href="https://hoppaku.com/about.html" target="_blank" rel="noopener" style="color:inherit">About Hoppaku</a>.</p>
@@ -252,16 +252,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
    <p style="margin:0 0 6px">Each step names the pond and the color it is heading for, and says what the move does.</p>
    <p style="margin:0"><strong>Best move</strong> shows one move that gets you one step closer to solved, and how many are left.</p>
   </div>
-  <div id="hint-note6" hidden style="line-height:1.5;color:var(--mute);font-size:14.5px">
-   <p style="margin:0 0 6px"><strong>Help me</strong> walks you through the solution, one pond at a time:</p>
-   <p style="margin:0 0 2px"><strong>1. Pick a pond and a color:</strong> the pond with the most frogs of one color.</p>
-   <p style="margin:0 0 2px"><strong>2. Get four of that color into it.</strong> A move always takes two frogs out of a pond and brings two in, so five cannot become six. If the pond has five, one goes back out.</p>
-   <p style="margin:0 0 2px"><strong>3. Bring the last two</strong> into the pond beside it, or into the ponds above or below it.</p>
-   <p style="margin:0 0 6px"><strong>4. Line them up and trade them in together.</strong></p>
-   <p style="margin:0 0 6px">Then the next pond, leaving the finished ones as they are. Leave the last two ponds side by side or in the same column, so that they can trade with each other.</p>
-   <p style="margin:0">There is no <strong>Best move</strong> on this board: nobody knows the best moves here yet.</p>
-  </div>
-  <p id="hint-big" hidden style="margin:0;line-height:1.5;color:var(--mute);font-size:14.5px">Hints are for the 4&nbsp;&times;&nbsp;4 and 6&nbsp;&times;&nbsp;6 games.</p>
+  <div id="hint-note6" hidden style="line-height:1.5;color:var(--mute);font-size:14.5px"></div>
  </div>
 </div>
 <div id="menu" hidden>
@@ -769,65 +760,94 @@ const TM={cells:[[0,1,4,5],[2,3,6,7],[8,9,12,13],[10,11,14,15]], // the four 4x4
 // The unfinished ponds are kept touching (each shares a row or a column of ponds with another), so the last ones can trade.
 // Each step is a short search that leaves the finished ponds as they are; vis holds the positions already seen in this run,
 // so the walk cannot go round in a circle.
-const P6={NAME:['top-left','top-right','middle-left','middle-right','bottom-left','bottom-right'],
-  cells:[0,1,2,3,4,5].map(b=>[...Array(36).keys()].filter(i=>Math.floor(i/12)*2+Math.floor(i%6/3)===b)),
+const P6={NAMES:{6:['top-left','top-right','middle-left','middle-right','bottom-left','bottom-right'],9:['top-left','top-middle','top-right','middle-left','center','middle-right','bottom-left','bottom-middle','bottom-right']},
+  get NAME(){return P6.NAMES[N]},C:{},all:{},
+  get cells(){return P6.C[N]||(P6.C[N]=[...Array(N).keys()].map(b=>[...Array(N*N).keys()].filter(i=>box(i)===b)))},
+  get ponds(){return P6.all[N]||(P6.all[N]=[...Array(N).keys()])},
+  band:b=>Math.floor(b/(N/BC)),stack:b=>b%(N/BC),
   cnt:(S,b,c)=>{let n=0;for(const i of P6.cells[b])if(S.c[i]===c)n++;return n},
-  fin:S=>[0,1,2,3,4,5].filter(b=>P6.cnt(S,b,S.c[P6.cells[b][0]])===6),
-  open:S=>[0,1,2,3,4,5].filter(b=>P6.cnt(S,b,S.c[P6.cells[b][0]])!==6),
-  adj:(x,y)=>(x>>1)===(y>>1)||(x&1)===(y&1), // side by side, or in the same column of ponds
+  fin:S=>P6.ponds.filter(b=>P6.cnt(S,b,S.c[P6.cells[b][0]])===N),
+  open:S=>P6.ponds.filter(b=>P6.cnt(S,b,S.c[P6.cells[b][0]])!==N),
+  adj:(x,y)=>P6.band(x)===P6.band(y)||P6.stack(x)===P6.stack(y), // side by side, or in the same column of ponds
   conn:L=>{if(L.length<2)return true;const seen=new Set([L[0]]),st=[L[0]];while(st.length){const q=st.pop();for(const r of L)if(!seen.has(r)&&P6.adj(q,r)){seen.add(r);st.push(r)}}return seen.size===L.length},
   // the ponds and colors that could be next, the fullest first (five counts as a little under four)
   targets:S=>{const F=P6.fin(S),used=new Set(F.map(b=>S.c[P6.cells[b][0]])),open=P6.open(S),L=[];
     for(const b of open){if(!P6.conn(open.filter(x=>x!==b)))continue;
-      for(let c=0;c<6;c++)if(!used.has(c)){const n=P6.cnt(S,b,c);L.push({b,c,v:n===5?3.5:n})}}
+      for(let c=0;c<N;c++)if(!used.has(c)){const n=P6.cnt(S,b,c);L.push({b,c,v:n===N-1?N-2.5:n})}}
     return L.sort((x,y)=>y.v-x.v)},
-  // how far pond tg.b is from being all color tg.c: 0 finished; 1 four at home and the last two placed to come in together;
-  // 2 the last two are in the pond beside it, or both in its column of ponds; 3 to 4 four at home; 5 five at home; then 10 less the count
-  h:(S,tg)=>{const B=tg.b,n=P6.cnt(S,B,tg.c);if(n===6)return 0;if(n===5)return 5;if(n<4)return 10-n;
-    const out=[],mis=[];for(let i=0;i<36;i++)if(S.c[i]===tg.c&&box(i)!==B)out.push(i);
-    for(const i of P6.cells[B])if(S.c[i]!==tg.c)mis.push(i);
+  // steps from pond B to each pond, going only through unfinished ponds that share a row or a column of ponds (9: out of reach)
+  dist:(S,B)=>{const open=P6.open(S),d=new Array(N).fill(9);d[B]=0;let fr=[B];
+    while(fr.length){const nx=[];for(const q of fr)for(const r of open)if(d[r]===9&&r!==B&&P6.adj(q,r)){d[r]=d[q]+1;nx.push(r)}fr=nx}return d},
+  // how far pond tg.b is from being all color tg.c (lower is nearer): 0 finished; 1 all but two at home and the last two placed to come in together;
+  // 2 the last two are in its row or its column of ponds; 3 to 4 all but two at home; 5 all but one at home; above that, 4 plus the number missing.
+  // Frogs of the color that are fewer ponds away make it a little lower, so that a move bringing one nearer counts.
+  h:(S,tg)=>{const B=tg.b,n=P6.cnt(S,B,tg.c);if(n===N)return 0;if(n===N-1)return 5;
+    const out=[];for(let i=0;i<N*N;i++)if(S.c[i]===tg.c&&box(i)!==B)out.push(i);
+    const D=P6.dist(S,B),near=out.reduce((t,i)=>t+1/D[box(i)],0);
+    if(n<N-2)return 4+N-n-0.9*near/out.length;
+    const mis=[];for(const i of P6.cells[B])if(S.c[i]!==tg.c)mis.push(i);
     const [X,Y]=out,ax=mis.find(i=>S.g[i]===S.g[X]),ay=mis.find(i=>S.g[i]===S.g[Y]);
-    const side=box(X)===box(Y)&&(box(X)>>1)===(B>>1),stack=(box(X)&1)===(B&1)&&(box(Y)&1)===(B&1);
-    if(side&&row(ax)!==row(ay))return 1;
+    const bx=box(X),by=box(Y),side=P6.band(bx)===P6.band(B)&&P6.band(by)===P6.band(B),stack=P6.stack(bx)===P6.stack(B)&&P6.stack(by)===P6.stack(B);
+    if(side&&row(X)===row(ay)&&row(Y)===row(ax))return 1;
     if(stack&&col(X)===col(ay)&&col(Y)===col(ax))return 1;
     if(side||stack)return 2;
-    return box(X)===box(Y)?3:4-[X,Y].filter(i=>P6.adj(box(i),B)).length/4},
+    return 4-0.25*near-(bx===by?0.4:0)},
   // the shortest run of moves (at most maxd, each of at most cap frogs) that brings the target nearer
   step:(S,tg,maxd,cap,vis,free)=>{const F=free?[]:P6.fin(S),h0=P6.h(S,tg),seen=new Set([stateKey(S)]);let fr=[{S,path:[]}];
     for(let d=1;d<=maxd;d++){const nx=[];let found=null;
       for(const nd of fr)for(const m of allMoves(nd.S,cap)){const T=after(nd.S,m);
-        if(F.some(b=>P6.cnt(T,b,T.c[P6.cells[b][0]])!==6))continue;
+        if(F.some(b=>P6.cnt(T,b,T.c[P6.cells[b][0]])!==N))continue;
         const k=stateKey(T);if(seen.has(k)||vis.has(k))continue;seen.add(k);
         const v=P6.h(T,tg),path=nd.path.concat([m]);
         if(v<h0&&P6.conn(P6.open(T))){if(!found||v<found.v)found={v,path}}else nx.push({S:T,path})}
       if(found)return found.path;
       fr=nx}
     return null},
+  // the moves that trade a pair of numbers chosen by pick, in the given modes
+  movesOn:(S,pick,modes)=>{const out=[],seen=new Set();
+    for(let a=1;a<=N;a++)for(let b=a+1;b<=N;b++){if(!pick(a,b))continue;const done=new Set();
+      for(let x=0;x<N*N;x++)if(S.g[x]===a&&!done.has(x)){const comp=component(S.g,x,b);comp.forEach(i=>done.add(i));
+        for(const mode of modes){const m=pairMove(S.g,x,b,mode),k=mapKey(m.map);if(m.map.length&&!seen.has(k)){seen.add(k);out.push(m)}}}}
+    return out},
+  // a deeper, narrower search: Boxes moves on the numbers of the frogs still missing, then one trade of those numbers
+  focus:(S,tg,maxd,vis)=>{const F=P6.fin(S),h0=P6.h(S,tg),R=new Set();for(let i=0;i<N*N;i++)if(S.c[i]===tg.c&&box(i)!==tg.b)R.add(S.g[i]);
+    const touch=(a,b)=>R.has(a)||R.has(b),last=R.size>2?(a,b)=>R.has(a)&&R.has(b):touch,seen=new Set([stateKey(S)]);let fr=[{S,path:[]}];
+    for(let d=1;d<=maxd;d++){let found=null;const nx=[];
+      for(const nd of fr){
+        for(const m of P6.movesOn(nd.S,last,['row','col'])){const T=after(nd.S,m);if(F.some(b=>P6.cnt(T,b,T.c[P6.cells[b][0]])!==N))continue;
+          if(vis.has(stateKey(T)))continue;const v=P6.h(T,tg);if(v<h0&&P6.conn(P6.open(T))&&(!found||v<found.v))found={v,path:nd.path.concat([m])}}
+        if(d<maxd&&!found)for(const m of P6.movesOn(nd.S,touch,['box'])){const T=after(nd.S,m),k=stateKey(T);if(seen.has(k)||vis.has(k))continue;seen.add(k);nx.push({S:T,path:nd.path.concat([m])})}}
+      if(found)return found.path;fr=nx}
+    return null},
   // the next moves: for the pond in hand if there is one; else, or if nothing is found for it, the fullest pond that works.
   // Last of all, a search that may reopen a finished pond.
-  plan:(S,tg,vis)=>{const L=tg?[tg]:[];for(const x of P6.targets(S))if(!tg||x.b!==tg.b||x.c!==tg.c)L.push(x);
-    if(!L.length)return null;let path=P6.step(S,L[0],2,36,vis)||P6.step(S,L[0],3,6,vis);if(path)return {tg:L[0],path,how:'own'};
-    for(const x of L.slice(1,8))if((path=P6.step(S,x,2,36,vis)))return {tg:x,path,how:'other'};
-    for(const x of L.slice(0,8))if((path=P6.step(S,x,2,36,vis,true)))return {tg:x,path,how:'reopen'};
+  plan:(S,tg,vis)=>{const L=tg?[tg]:[],A=N*N;for(const x of P6.targets(S))if(!tg||x.b!==tg.b||x.c!==tg.c)L.push(x);
+    if(!L.length)return null;let path=P6.step(S,L[0],2,A,vis)||P6.focus(S,L[0],3,vis);if(path)return {tg:L[0],path,how:'own'};
+    for(const x of L.slice(1,8))if((path=P6.step(S,x,2,A,vis)))return {tg:x,path,how:'other'};
+    for(const x of L.slice(0,8))if((path=P6.step(S,x,2,A,vis,true)))return {tg:x,path,how:'reopen'};
     return null},
-  head:(S,tg)=>`Pond ${P6.fin(S).length+1} of 6: ${CNAME[tg.c]}, ${P6.NAME[tg.b]}`,
+  WORD:['','one','two','three','four','five','six','seven','eight','nine'],
+  head:(S,tg)=>`Pond ${P6.fin(S).length+1} of ${N}: ${CNAME[tg.c]}, ${P6.NAME[tg.b]}`,
   // one sentence (two when five must go back to four) saying what this move does for the pond in hand
   // rest: the moves of the plan that follow this one; a set-up move is explained by what they lead to
   say:(S,m,tg,rest)=>{const T=after(S,m),B=tg.b,c=tg.c,C=CNAME[c],n0=P6.cnt(S,B,c),n1=P6.cnt(T,B,c),cap=x=>x[0].toUpperCase()+x.slice(1);
-    const re=P6.fin(S).filter(b=>P6.cnt(T,b,T.c[P6.cells[b][0]])!==6);
+    const re=P6.fin(S).filter(b=>P6.cnt(T,b,T.c[P6.cells[b][0]])!==N);
     if(re.length)return {kind:'reopen',pond:re[0],text:`Reopens the ${P6.NAME[re[0]]} pond.`};
     if(isSolved(T))return {kind:'finish',text:'Finishes the last two ponds.'};
-    if(n1===6)return {kind:'finish',text:`Finishes the ${C} pond.`};
+    if(n1===N)return {kind:'finish',text:`Finishes the ${C} pond.`};
     const who=f=>m.map.filter(([x,y])=>S.c[x]===c&&f(box(x),box(y))).map(([x])=>S.g[x]).sort(),inn=who((x,y)=>x!==B&&y===B),out=who((x,y)=>x===B&&y!==B);
     const list=L=>L.map(d=>C+' '+d).join(' and ');
     if(inn.length||out.length){const parts=[];if(inn.length)parts.push(`${list(inn)} ${inn.length>1?'come':'comes'} into the pond`);
       if(out.length)parts.push(`${list(out)} ${out.length>1?'leave':'leaves'} for now`);
-      return {kind:n1>n0?'in':n1<n0?'out':'swap',inn,out,text:(n0===5&&n1<5?'Frogs trade two at a time, so five cannot become six. ':'')+cap(parts.join(', and '))+'.'}}
-    if(n1===4){const v=P6.h(T,tg),last=[];for(let i=0;i<36;i++)if(T.c[i]===c&&box(i)!==B)last.push(T.g[i]);last.sort();
+      return {kind:n1>n0?'in':n1<n0?'out':'swap',inn,out,text:(n0===N-1&&n1<N-1?`Frogs trade two at a time, so ${P6.WORD[N-1]} cannot become ${P6.WORD[N]}. `:'')+cap(parts.join(', and '))+'.'}}
+    if(n1===N-2){const v=P6.h(T,tg),last=[];for(let i=0;i<N*N;i++)if(T.c[i]===c&&box(i)!==B)last.push(T.g[i]);last.sort();
       if(v<P6.h(S,tg))return {kind:v===1?'line':v===2?'reach':'toward',last,
         text:v===1?`Lines up the last two, ${list(last)}, to come in together.`:v===2?`Brings the last two, ${list(last)}, within reach of the pond.`:`Moves the last two, ${list(last)}, toward the pond.`}}
+    // frogs of the color that end up fewer ponds away
+    {const D0=P6.dist(S,B),D1=P6.dist(T,B),near=m.map.filter(([x,y])=>S.c[x]===c&&box(x)!==box(y)&&D1[box(y)]<D0[box(x)]).map(([x])=>S.g[x]).sort();
+      if(near.length&&P6.h(T,tg)<P6.h(S,tg))return {kind:'nearer',near,text:`${cap(list(near))} ${near.length>1?'move':'moves'} nearer the pond.`}}
     let U=T,end=null;for(const x of rest||[]){end=P6.say(U,x,tg).kind;U=after(U,x)}
-    return {kind:'setup',end,text:end==='finish'?'Setting up the trade that finishes the pond.':end==='in'?`Setting up a trade that brings more ${C} in.`:end==='line'||end==='reach'||end==='toward'?`Setting up a move for the last two ${C} frogs.`:'Setting up the next move.'}},
+    return {kind:'setup',end,text:end==='finish'?'Setting up the trade that finishes the pond.':end==='in'?`Setting up a trade that brings more ${C} in.`:end==='line'||end==='reach'||end==='toward'?`Setting up a move for the last two ${C} frogs.`:end==='nearer'?`Setting up a move that brings ${C} nearer.`:'Setting up the next move.'}},
   act:m=>m.map.some(([f,t])=>box(f)!==box(t))?`Trade ${m.a} and ${m.b} \u00b7 ${TM.MODE[m.mode]}`:`Pair ${m.a} and ${m.b} \u00b7 Boxes`};
 
 // ---- daily puzzles: the date picks the puzzle, so everyone gets the same three each day
@@ -999,32 +1019,33 @@ if(typeof document==='undefined'){ // self-test under node
       console.log('help me ('+level+'): plans',n,'mean',(L/n).toFixed(2),'max',M,'stage maxima',[1,2,3].map(j=>mx[j]).join('/'),'; 72 diagonal classes, max',MD,'; hops by kind (in-pond/small/diagonal/double)',kinds.join('/'));
       console.log('  hop does what the goal says:',Object.keys(lab).sort().map(k=>`${k} ${lab[k][0]}/${lab[k][1]}`).join(', '));
       console.log('  Help-me hop is a best move:',[1,2,3,'D'].map(j=>`stage ${j} ${agree[j][0]}/${agree[j][1]}`).join(', '),'| Best move is a hop of this level:',[1,2,3,'D'].map(j=>`${fit[j][0]}/${fit[j][1]}`).join(', '))}}
-  { // Help me on 6x6: every deal is solved, a finished pond is left as it is, the unfinished ponds stay touching, every sentence is checked
-    const G=typeof process!=='undefined'&&process.env.P6GAMES?+process.env.P6GAMES:25,kinds={},how={};let n=0,L=0,M=0,ms=0;
-    const fail=(w,e)=>{throw new Error('6x6 help: '+w+' / '+e.text)};
-    for(let t=0;t<G;t++){let S=fresh(BIGHOPS[6],6,'all'),tg=null,q=[],k=0;const vis=new Set();
-      while(!isSolved(S)){vis.add(stateKey(S));if(tg&&P6.cnt(S,tg.b,tg.c)===6){tg=null;q=[]}
-        if(!q.length){const t1=Date.now(),r=P6.plan(S,tg,vis);ms=Math.max(ms,Date.now()-t1);if(!r)throw new Error('6x6 help: no next step');tg=r.tg;q=r.path.slice();how[r.how]=(how[r.how]||0)+1}
+  for(const [Z,G0] of [[6,25],[9,2]]){ // Help me on 6x6 and 9x9: every deal is solved, a finished pond is left as it is, the unfinished ponds stay touching, every sentence is checked
+    const G=typeof process!=='undefined'&&process.env['P'+Z+'GAMES']?+process.env['P'+Z+'GAMES']:G0,kinds={},how={};let n=0,L=0,M=0,ms=0;
+    const fail=(w,e)=>{throw new Error(Z+'x'+Z+' help: '+w+' / '+e.text)};
+    for(let t=0;t<G;t++){let S=fresh(BIGHOPS[Z],Z,'all'),tg=null,q=[],k=0;const vis=new Set();
+      while(!isSolved(S)){vis.add(stateKey(S));if(tg&&P6.cnt(S,tg.b,tg.c)===N){tg=null;q=[]}
+        if(!q.length){const t1=Date.now(),r=P6.plan(S,tg,vis);ms=Math.max(ms,Date.now()-t1);if(!r)throw new Error(Z+'x'+Z+' help: no next step');tg=r.tg;q=r.path.slice();how[r.how]=(how[r.how]||0)+1}
         const m=TM.norm(S,q.shift()),e=P6.say(S,m,tg,q),T=after(S,m),B=tg.b,c=tg.c,n0=P6.cnt(S,B,c),n1=P6.cnt(T,B,c);kinds[e.kind]=(kinds[e.kind]||0)+1;
-        const at=(X,d)=>{for(let i=0;i<36;i++)if(X.g[i]===d&&X.c[i]===c)return box(i)},cross=m.map.some(([f,u])=>box(f)!==box(u));
+        const at=(X,d)=>{for(let i=0;i<N*N;i++)if(X.g[i]===d&&X.c[i]===c)return box(i)},cross=m.map.some(([f,u])=>box(f)!==box(u));
         if(!valid(T.g)||vis.has(stateKey(T)))fail('grid or repeat',e);
         if(/trap|dead end|stuck|avoid|never/.test(e.text+P6.head(S,tg))||e.text.split('. ').length>2)fail('wording',e);
-        if(/five/.test(e.text)!==(n0===5&&n1<5))fail('five',e);
+        if(/cannot become/.test(e.text)!==(n0===N-1&&n1<N-1))fail('five',e);
         if(cross===(m.mode==='box')||cross===/^Pair/.test(P6.act(m)))fail('action line',e);
-        const re=P6.fin(S).filter(b=>P6.cnt(T,b,T.c[P6.cells[b][0]])!==6);
+        const re=P6.fin(S).filter(b=>P6.cnt(T,b,T.c[P6.cells[b][0]])!==N);
         if((e.kind==='reopen')!==(re.length>0)||(re.length&&re[0]!==e.pond))fail('finished pond',e);
-        if(e.kind==='finish'&&n1!==6)fail('finish',e);
-        if(e.kind!=='finish'&&e.kind!=='reopen'&&n1===6)fail('finish not said',e);
+        if(e.kind==='finish'&&n1!==N)fail('finish',e);
+        if(e.kind!=='finish'&&e.kind!=='reopen'&&n1===N)fail('finish not said',e);
         if(e.inn){if(n1-n0!==e.inn.length-e.out.length||e.inn.some(d=>at(S,d)===B||at(T,d)!==B)||e.out.some(d=>at(S,d)!==B||at(T,d)===B))fail('in and out',e);
           if(e.kind!==(n1>n0?'in':n1<n0?'out':'swap'))fail('kind',e)}
         else if(e.kind!=='finish'&&e.kind!=='reopen'&&n1!==n0)fail('count changed',e);
-        if(e.last&&(n1!==4||P6.h(T,tg)>=P6.h(S,tg)||(e.kind==='line')!==(P6.h(T,tg)===1)||(e.kind==='reach')!==(P6.h(T,tg)===2)||e.last.some(d=>at(T,d)===B)||e.last.length!==2))fail('last two',e);
+        if(e.last&&(n1!==N-2||P6.h(T,tg)>=P6.h(S,tg)||(e.kind==='line')!==(P6.h(T,tg)===1)||(e.kind==='reach')!==(P6.h(T,tg)===2)||e.last.some(d=>at(T,d)===B)||e.last.length!==2))fail('last two',e);
         if(!q.length&&(!P6.conn(P6.open(T))))fail('ponds apart',e);
         if(e.kind==='setup'&&(!q.length)!==(e.end===null))fail('set-up',e);
-        if(e.end==='finish'){let U=T;for(const x of q)U=after(U,x);if(P6.cnt(U,B,c)!==6)fail('set-up: finish',e)}
-        S=T;if(++k>90)throw new Error('6x6 help: too long')}
+        if(e.end==='finish'){let U=T;for(const x of q)U=after(U,x);if(P6.cnt(U,B,c)!==N)fail('set-up: finish',e)}
+        if(e.near&&(n1!==n0||e.near.some(d=>P6.dist(T,B)[at(T,d)]>=P6.dist(S,B)[at(S,d)])))fail('nearer',e);
+        S=T;if(++k>(Z>6?260:90))throw new Error(Z+'x'+Z+' help: too long')}
       n++;L+=k;M=Math.max(M,k)}
-    console.log('help me (6x6): boards',n,'mean',(L/n).toFixed(1),'max',M,'moves; slowest search',ms,'ms; searches',Object.entries(how).sort().map(([k,v])=>k+' '+v).join(', '),'; sentences',Object.entries(kinds).sort().map(([k,v])=>k+' '+v).join(', '))}
+    console.log('help me ('+Z+'x'+Z+'): boards',n,'mean',(L/n).toFixed(1),'max',M,'moves; slowest search',ms,'ms; searches',Object.entries(how).sort().map(([k,v])=>k+' '+v).join(', '),'; sentences',Object.entries(kinds).sort().map(([k,v])=>k+' '+v).join(', '))}
   {const k='2026-12-14';for(const t of ['easy','medium','hard']){const a=dailyState(t,k),b=dailyState(t,k);if(a.g.join()!==b.g.join()||a.c.join()!==b.c.join())throw new Error('daily not repeatable');if(!TIERS[t].par.includes(a.daily.par))throw new Error('daily par');console.log('daily',t,'par',a.daily.par)}}
   { // link duels (handoff 20 §4): round-trip, reshuffle determinism, length, challenges, stats, retention
     const assert=(c,m)=>{if(!c)throw new Error(m)};
@@ -1404,16 +1425,16 @@ if(typeof document==='undefined'){ // self-test under node
     draw();
   };
   // one hop of the three-stage method, with the stage and the goal
-  // on 6x6: p6 holds the pond and color in hand, the moves still to show, the positions seen, and the position expected next
+  // on 6x6 and 9x9: p6 holds the pond and color in hand, the moves still to show, the positions seen, and the position expected next
   function showTrain6(){const key=stateKey(S);if(!p6||p6.next!==key)p6={tg:null,vis:new Set(),q:[]};p6.vis.add(key);
-    if(p6.tg&&P6.cnt(S,p6.tg.b,p6.tg.c)===6){p6.tg=null;p6.q=[]}
+    if(p6.tg&&P6.cnt(S,p6.tg.b,p6.tg.c)===N){p6.tg=null;p6.q=[]}
     if(!p6.q.length){const r=P6.plan(S,p6.tg,p6.vis);
       if(!r){teachOn=false;reset();tip='Help me found no next step from here. Undo a move or two, or press New Puzzle. ';draw();return}
       p6.tg=r.tg;p6.q=r.path.slice()}
     const m=TM.norm(S,p6.q.shift()),e=P6.say(S,m,p6.tg,p6.q);p6.next=stateKey(after(S,m));
     show(m,`<span class="step">${P6.head(S,p6.tg)}</span><br>${e.text}<br><strong>${P6.act(m)}</strong>`);brief=true;draw()}
-  function showTrain(){if(N===6)return showTrain6();const h=TM.hint(S,'blend'),e=TM.explain(S,h,'blend');show(h.train.m,`<span class="step">${e.head}</span><br>${e.why?e.why+'<br>':''}<strong>${TM.act(h.train.m)}</strong>`);brief=true;draw()}
-  function showTeach(){if(busy||S.duel||(N!==4&&N!==6)||isSolved(S)){teachOn=false;return}showTrain()}
+  function showTrain(){if(N!==4)return showTrain6();const h=TM.hint(S,'blend'),e=TM.explain(S,h,'blend');show(h.train.m,`<span class="step">${e.head}</span><br>${e.why?e.why+'<br>':''}<strong>${TM.act(h.train.m)}</strong>`);brief=true;draw()}
+  function showTeach(){if(busy||S.duel||isSolved(S)){teachOn=false;return}showTrain()}
   for(const x of ['tiles','frogs'])$('look-'+x).onclick=()=>{menuClose();skin=x;stat('look-'+x);document.body.classList.toggle('frogs',skin==='frogs');draw()};
   $('back').onclick=()=>{const D=S.duel;if(busy||!D||!D.hist.length)return;
     if(D.link&&D.codes.length<=D.sent)return;
@@ -1461,16 +1482,26 @@ if(typeof document==='undefined'){ // self-test under node
     if(anyHelp){const n=document.createElement('div');n.className='puznote';n.innerHTML='\u{1F4A1} = solved with a hint (your shared results show this too)';list.appendChild(n)}
     $('puz-share').disabled=!any}
   $('puz-btn').onclick=puzOpen;$('puz-close').onclick=puzClose;
-  // the Hints overlay: Help me (4x4 and 6x6) and Best move (4x4). Entries that do not apply are shown but disabled.
+  // the Hints overlay: Help me (every size) and Best move (4x4). Entries that do not apply are shown but disabled.
   function hintClose(){$('hints').hidden=true;$('hint-btn').setAttribute('aria-expanded','false')}
-  $('hint-btn').onclick=()=>{const D=!!S.duel,four=!D&&N===4,six=!D&&N===6,idle=isSolved(S)||!!S.making;
+  // the plan Help me follows on 6x6 and 9x9, with the numbers for this board
+  function bigNote(){const W=P6.WORD,p=(x,t)=>`<p style="margin:0 0 ${x}px">${t}</p>`;
+    return p(6,'<strong>Help me</strong> walks you through the solution, one pond at a time:')
+      +p(2,'<strong>1. Pick a pond and a color:</strong> the pond with the most frogs of one color.')
+      +p(2,`<strong>2. Get ${W[N-2]} of that color into it.</strong> A move always takes two frogs out of a pond and brings two in, so ${W[N-1]} cannot become ${W[N]}. If the pond has ${W[N-1]}, one goes back out.`)
+      +p(2,N===6?'<strong>3. Bring the last two</strong> into the pond beside it, or into the ponds above or below it.':'<strong>3. Bring the last two</strong> into its row of ponds, or into its column of ponds.')
+      +p(6,'<strong>4. Line them up and trade them in together.</strong>')
+      +p(6,'Then the next pond, leaving the finished ones as they are. '+(N===6?'Leave the last two ponds side by side or in the same column, so that they can trade with each other.':'A pond can only trade with unfinished ponds in its row or column of ponds, so a frog from farther away travels through a pond in between. Leave the last two ponds in the same row or column of ponds.'))
+      +(N===9?p(6,'A 9&nbsp;&times;&nbsp;9 board takes around 80 moves this way, and some hints take a moment to work out.'):'')
+      +'<p style="margin:0">There is no <strong>Best move</strong> on this board: nobody knows the best moves here yet.</p>'}
+  $('hint-btn').onclick=()=>{const D=!!S.duel,four=!D&&N===4,big=!D&&N!==4,idle=isSolved(S)||!!S.making;
     $('hint-best').textContent=D?'Suggest':'Best move';$('hint-best').disabled=D?$('suggest').disabled:!four||idle;
-    $('hint-help').hidden=D;$('hint-help').disabled=!(four||six)||idle;$('hint-help').classList.toggle('primary',four||six);
-    $('hint-note').hidden=!four;$('hint-note6').hidden=!six;$('hint-stop').hidden=!(teachOn&&(four||six));$('hint-big').hidden=D||four||six;$('hints').hidden=false;$('hint-btn').setAttribute('aria-expanded','true')};
+    $('hint-help').hidden=D;$('hint-help').disabled=idle;$('hint-help').classList.toggle('primary',!D);
+    $('hint-note').hidden=!four;$('hint-note6').hidden=!big;if(big)$('hint-note6').innerHTML=bigNote();$('hint-stop').hidden=!(teachOn&&!D);$('hints').hidden=false;$('hint-btn').setAttribute('aria-expanded','true')};
   $('hint-close').onclick=hintClose;$('hints').addEventListener('click',e=>{if(e.target.id==='hints')hintClose()});
   $('hint-best').onclick=()=>{hintClose();$('suggest').onclick()};$('hint-stop').onclick=()=>{hintClose();teachOn=false;reset();draw()};
-  $('hint-help').onclick=()=>{hintClose();if(tut)tutEnd();if(busy||S.duel||(N!==4&&N!==6)||isSolved(S))return;
-    p6=null;teachOn=true;if(S.daily)S.daily.helped=true;stat(N===4?'help-me':'help-me-6');showTrain()};
+  $('hint-help').onclick=()=>{hintClose();if(tut)tutEnd();if(busy||S.duel||isSolved(S))return;
+    p6=null;teachOn=true;if(S.daily)S.daily.helped=true;stat(N===4?'help-me':'help-me-'+N);showTrain()};
   $('puzzles').addEventListener('click',e=>{if(e.target.id==='puzzles')puzClose()});
   // ---- first-time tutorial: a fixed two-move puzzle, played with a glowing guide
   let tut=null;
