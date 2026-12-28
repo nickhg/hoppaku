@@ -770,10 +770,12 @@ const P6={NAMES:{6:['top-left','top-right','middle-left','middle-right','bottom-
   open:S=>P6.ponds.filter(b=>P6.cnt(S,b,S.c[P6.cells[b][0]])!==N),
   adj:(x,y)=>P6.band(x)===P6.band(y)||P6.stack(x)===P6.stack(y), // side by side, or in the same column of ponds
   conn:L=>{if(L.length<2)return true;const seen=new Set([L[0]]),st=[L[0]];while(st.length){const q=st.pop();for(const r of L)if(!seen.has(r)&&P6.adj(q,r)){seen.add(r);st.push(r)}}return seen.size===L.length},
-  // the ponds and colors that could be next, the fullest first (five counts as a little under four)
+  // the ponds and colors that could be next: ponds in a row or column of ponds with a finished one come first, and among those the fullest
+  // (all but one counts as a little under all but two)
   targets:S=>{const F=P6.fin(S),used=new Set(F.map(b=>S.c[P6.cells[b][0]])),open=P6.open(S),L=[];
     for(const b of open){if(!P6.conn(open.filter(x=>x!==b)))continue;
-      for(let c=0;c<N;c++)if(!used.has(c)){const n=P6.cnt(S,b,c);L.push({b,c,v:n===N-1?N-2.5:n})}}
+      const by=!F.length||F.some(f=>P6.adj(f,b))?N:0;
+      for(let c=0;c<N;c++)if(!used.has(c)){const n=P6.cnt(S,b,c);L.push({b,c,v:by+(n===N-1?N-2.5:n)})}}
     return L.sort((x,y)=>y.v-x.v)},
   // steps from pond B to each pond, going only through unfinished ponds that share a row or a column of ponds (9: out of reach)
   dist:(S,B)=>{const open=P6.open(S),d=new Array(N).fill(9);d[B]=0;let fr=[B];
@@ -1024,7 +1026,7 @@ if(typeof document==='undefined'){ // self-test under node
     const fail=(w,e)=>{throw new Error(Z+'x'+Z+' help: '+w+' / '+e.text)};
     for(let t=0;t<G;t++){let S=fresh(BIGHOPS[Z],Z,'all'),tg=null,q=[],k=0;const vis=new Set();
       while(!isSolved(S)){vis.add(stateKey(S));if(tg&&P6.cnt(S,tg.b,tg.c)===N){tg=null;q=[]}
-        if(!q.length){const t1=Date.now(),r=P6.plan(S,tg,vis);ms=Math.max(ms,Date.now()-t1);if(!r)throw new Error(Z+'x'+Z+' help: no next step');tg=r.tg;q=r.path.slice();how[r.how]=(how[r.how]||0)+1}
+        if(!q.length){const t1=Date.now(),r=P6.plan(S,tg,vis);ms=Math.max(ms,Date.now()-t1);if(!r)throw new Error(Z+'x'+Z+' help: no next step');{const F=P6.fin(S);if((!tg||tg.b!==r.tg.b)&&F.length&&!F.some(f=>P6.adj(f,r.tg.b)))how.apart=(how.apart||0)+1}tg=r.tg;q=r.path.slice();how[r.how]=(how[r.how]||0)+1}
         const m=TM.norm(S,q.shift()),e=P6.say(S,m,tg,q),T=after(S,m),B=tg.b,c=tg.c,n0=P6.cnt(S,B,c),n1=P6.cnt(T,B,c);kinds[e.kind]=(kinds[e.kind]||0)+1;
         const at=(X,d)=>{for(let i=0;i<N*N;i++)if(X.g[i]===d&&X.c[i]===c)return box(i)},cross=m.map.some(([f,u])=>box(f)!==box(u));
         if(!valid(T.g)||vis.has(stateKey(T)))fail('grid or repeat',e);
@@ -1491,7 +1493,7 @@ if(typeof document==='undefined'){ // self-test under node
       +p(2,`<strong>2. Get ${W[N-2]} of that color into it.</strong> A move always takes two frogs out of a pond and brings two in, so ${W[N-1]} cannot become ${W[N]}. If the pond has ${W[N-1]}, one goes back out.`)
       +p(2,N===6?'<strong>3. Bring the last two</strong> into the pond beside it, or into the ponds above or below it.':'<strong>3. Bring the last two</strong> into its row of ponds, or into its column of ponds.')
       +p(6,'<strong>4. Line them up and trade them in together.</strong>')
-      +p(6,'Then the next pond, leaving the finished ones as they are. '+(N===6?'Leave the last two ponds side by side or in the same column, so that they can trade with each other.':'A pond can only trade with unfinished ponds in its row or column of ponds, so a frog from farther away travels through a pond in between. Leave the last two ponds in the same row or column of ponds.'))
+      +p(6,'Then the next pond, leaving the finished ones as they are. '+(N===6?'Pick one beside a finished pond, or above or below it. Leave the last two ponds side by side or in the same column, so that they can trade with each other.':'Pick one in the same row or column of ponds as a finished one. A pond can only trade with unfinished ponds in its row or column of ponds, so a frog from farther away travels through a pond in between. Leave the last two ponds in the same row or column of ponds.'))
       +(N===9?p(6,'A 9&nbsp;&times;&nbsp;9 board takes around 80 moves this way, and some hints take a moment to work out.'):'')
       +'<p style="margin:0">There is no <strong>Best move</strong> on this board: nobody knows the best moves here yet.</p>'}
   $('hint-btn').onclick=()=>{const D=!!S.duel,four=!D&&N===4,big=!D&&N!==4,idle=isSolved(S)||!!S.making;
