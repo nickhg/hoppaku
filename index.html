@@ -1397,7 +1397,7 @@ if(typeof document==='undefined'){ // self-test under node
   };
   $('suggest').onclick=()=>{
     menuClose();if(tut)tutEnd();if(busy)return;teachOn=false;reset();
-    if(S.daily)S.daily.helped=true; // using Best move on a daily is allowed, but the shared result marks it
+    if(S.daily)S.daily.helped=true; // using a hint on a daily is allowed, but the shared result marks it
     if(S.duel){const m=bestDuelMove(S);if(m)show(m,'Suggestion. ');else tip='No move helps the side to move. Suggestion: pass.'}
     else if(N===4){stat('best-move');const b=TM.best(S);show(b.m,`<span class="step">Best move · ${b.dist} ${b.dist===1?'move':'moves'} from solved</span><br>${TM.act(b.m)}`);brief=true}
     else tip='Best move is for the 4 \u00d7 4 game. Nobody knows the best moves here yet. ';
@@ -1503,7 +1503,7 @@ if(typeof document==='undefined'){ // self-test under node
     for(const t of ['easy','medium','hard']){const v=d[k+'|'+t];if(!v)continue;const mv=v.moves||v,par=v.par,helped=!!v.helped;if(helped)anyHelp=true;
       const mark=helped?' \u{1F4A1}':(par&&mv<=par?' \u2B50':'');
       lines.push(`${TIERS[t].name}: ${'\u{1F438}'.repeat(Math.min(mv,12))}${mv>12?'+':''} ${mv} ${mv===1?'move':'moves'}${par?` (best ${par})`:''}${mark}`)}
-    if(anyHelp)lines.push('\u{1F4A1} used Best move');
+    if(anyHelp)lines.push('\u{1F4A1} used a hint');
     lines.push('hoppaku.com');return lines.join('\n')}
   function share(){const text=shareText();
     // copy straight to the clipboard, ready to paste into WhatsApp, Messages or anywhere
