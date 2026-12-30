@@ -1,4 +1,6 @@
 # Programs and data for "Sudoku trades as a permutation puzzle"
+The paper: [Sudoku trades as a permutation puzzle](https://hoppaku.com/paper/sudoku-trades.pdf) (preprint, PDF).
+
 This folder holds the verification programs, logs and data for the paper "Sudoku trades as a permutation puzzle" (the mathematics behind the game at https://hoppaku.com). Theorem and lemma numbers are those of the revised paper of December 2026. The programs are independent of the game's JavaScript unless a line says otherwise. Everything here is under the MIT license (see LICENSE).
 
 The first part of this file is a set of notes from 18 December 2026 with a proof of the stack-profile theorem and the first independent checks; the dated additions after it list the programs for each later result.
