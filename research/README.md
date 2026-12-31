@@ -139,3 +139,24 @@ Modulo relabeling there are exactly 244,477,440 trade-isolated grids, in 127 orb
 
 ### Picture-goal distributions on 4x4 (Theorem 3)
 - `god_numbers_full.cpp`: the free, fixed-color and picture-goal distance distributions, about two minutes. `g++ -O3 god_numbers_full.cpp -o god_numbers_full && ./god_numbers_full`.
+
+## Additions, 31 December 2026
+### Patterns of k digits with every pair fully entwined (Table 3)
+A pattern is a set of k disjoint templates in which every two form a single 18-cell unavoidable set. The table counts them up to the 3,359,232 symmetries of the board, and counts those that extend to a complete grid.
+
+| k | patterns | extend to a grid |
+|---|---|---|
+| 2 | 105 | 105 |
+| 3 | 58,413 | 58,413 |
+| 4 | 4,098,795 | 4,098,795 |
+| 5 | 23,474,303 | 23,446,474 |
+| 6 | 13,056,416 | 7,499,325 |
+| 7 | 496,804 | 163,515 |
+| 8 | 2,415 | 2,415 |
+| 9 | 127 | 127 |
+
+The rows for 2, 3 and 4 were posted by JPF on the Sudoku Players' Forum in December 2026 (https://forum.sudoked.com/viewtopic.php?t=2000082), and the row for 9 is Red Ed's list of 2006.
+- `pattern_counts.cpp`: the number of patterns on the fixed board, not up to symmetry, for k = 2 to 9. It fixes one template and uses the 72 symmetries that fix it. Output in `pattern_counts.out`. `g++ -O2 -fopenmp pattern_counts.cpp -o pattern_counts && ./pattern_counts`.
+- `pattern_ed_burnside.cpp`: the counts up to symmetry by Burnside's lemma. For one symmetry of each of the 506 conjugacy classes it counts the patterns that the symmetry maps to themselves. About a minute; needs about 300 MB. Output in `pattern_ed_burnside.out`.
+- `pattern_extend.cpp`: the same sum restricted to patterns whose empty cells split into 9 - k templates, for k = 3 to 8. About ten minutes on four threads. Output in `pattern_extend.out`.
+- `pattern_ed_rarest_pair.cpp`: a separate program with a different method, for one k at a time (`./pattern_ed_rarest_pair 7`). It lists canonical forms, removes duplicates, and tests each pattern for extension. It agrees with the Burnside programs on every entry for k = 3 to 8.

@@ -1,0 +1,14 @@
+partners 11320, stabilizer 72, orbits 164
+A k=3  c_k 12496700  extending 12496700
+A k=4  c_k 1179772704  extending 1179772704
+A k=5  c_k 8447652780  extending 8437669830
+A k=6  c_k 5638669272  extending 3238420680
+A k=7  c_k 249744012  extending 82123440
+A k=8  c_k 1371504  extending 1371504
+part A: 164 representatives, 982842616 patterns tested, 498.7 s wall
+k=3  ED all 58413 (rem 0)  ED extending 58413 (rem 0)  ED not extending 0
+k=4  ED all 4098795 (rem 0)  ED extending 4098795 (rem 0)  ED not extending 0
+k=5  ED all 23474303 (rem 0)  ED extending 23446474 (rem 0)  ED not extending 27829
+k=6  ED all 13056416 (rem 0)  ED extending 7499325 (rem 0)  ED not extending 5557091
+k=7  ED all 496804 (rem 0)  ED extending 163515 (rem 0)  ED not extending 333289
+k=8  ED all 2415 (rem 0)  ED extending 2415 (rem 0)  ED not extending 0
