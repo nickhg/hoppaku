@@ -136,6 +136,9 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
 .seg button{flex:1;border:0;background:transparent;border-radius:7px;padding:9px 4px;font-size:14px;color:var(--mute)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:500}
 .btn{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:12px 8px;font-size:15px}
+#row2 .btn{white-space:nowrap}
+@media(max-width:380px){#row2{gap:6px}#row2 .btn{padding:12px 4px;font-size:14.5px}#shuffle svg{margin-right:4px!important}}
+@media(max-width:335px){#shuffle svg{display:none}}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;flex:2}
 .btn:disabled,.seg button:disabled{opacity:.4;cursor:default}
 </style>
@@ -246,24 +249,22 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
     <button class="btn" id="hint-stop" hidden>Stop helping</button>
   </div>
   <div id="hint-note" style="line-height:1.5;color:var(--mute);font-size:14.5px">
-   <p style="margin:0 0 6px"><strong>Help me</strong> walks you through a solution, one move at a time.</p>
-   <p style="margin:0 0 2px"><strong>1. Finish a first pond.</strong> Any pond and any color will do, and any kind of move. A pond that already holds two frogs of one color is the easiest to finish.</p>
-   <p style="margin:0 0 6px;padding-left:18px">1a. Break up a three, if there is one.<br>1b. Get two of a color in the pond and the other two in a pond next to it.<br>1c. Trade them in. If the trade would move nothing across, fix that first with a Boxes move.</p>
-   <p style="margin:0 0 2px"><strong>2. Finish a pond next to it.</strong> Either neighbor will do. From now on every move must keep the first pond one color. Big trades can break it, so Help me stops using them, and there are always enough moves left: Boxes moves, and trades that move just four frogs. Often it takes two safe moves where one big move would have done it. For example, if the two numbers sit one above the other in one pond but not in the pond beside it, a Boxes move first sets them one above the other there too, and then the four-frog trade goes through. The single big trade would have broken the first pond.</p>
-   <p style="margin:0 0 6px;padding-left:18px">2a. Break up a three, if there is one.<br>2b. Get two and two.<br>2c. Set the two numbers the same way in both ponds, then trade them in (see <a href="#trade-does" id="see-trade" style="color:inherit">What a trade does</a>).</p>
-   <p style="margin:0 0 6px">Now and then the first stage finishes two ponds at once, in opposite corners. Those two cannot trade with each other, so Help me reopens one of them.</p>
-   <p style="margin:0 0 6px"><strong>3. Finish the last two ponds.</strong> They are already two and two. Set the numbers and trade, as in 2c.</p>
-   <details id="trade-does" style="margin:0 0 6px"><summary style="cursor:pointer;padding:4px 0"><strong>What a trade does</strong></summary>
-    <p style="margin:2px 0 2px">Take a Rows move, which trades with the pond beside, and look at where the two numbers sit in two ponds that are side by side:</p>
+   <p style="margin:0 0 4px"><strong>Help me</strong> walks you through a solution, one move at a time. Its plan:</p>
+   <ol style="margin:0 0 8px;padding-left:22px">
+    <li><strong>Finish a pond.</strong> Break up any three, get two and two, then trade them in.</li>
+    <li><strong>Finish a pond next to it</strong>, without breaking the first. Boxes moves and four-frog trades keep it safe.</li>
+    <li><strong>Finish the last two.</strong> They finish together.</li>
+   </ol>
+   <p style="margin:0 0 6px"><strong>Best move</strong> shows a move on a shortest solution, and how many moves are left.</p>
+   <details id="trade-does" style="margin:0"><summary style="cursor:pointer;padding:4px 0"><strong>How a trade works</strong></summary>
+    <p style="margin:2px 0 2px">Pick Rows and look at where the two numbers sit in two ponds side by side:</p>
     <ul style="margin:0 0 4px;padding-left:20px">
-     <li>In the same row: nothing crosses between these two ponds.</li>
-     <li>One above the other in both ponds: four frogs trade and nothing else moves. This is the safe trade.</li>
-     <li>Diagonal in either pond: the trade happens, but eight frogs move, and the other two ponds may trade as well.</li>
+     <li><strong>In the same row:</strong> nothing crosses between them.</li>
+     <li><strong>One above the other in both ponds:</strong> four frogs trade and nothing else moves. This is the safe trade.</li>
+     <li><strong>Diagonal in either pond:</strong> eight frogs move, and the other ponds may trade too.</li>
     </ul>
-    <p style="margin:0">For a Columns move, which trades with the pond above or below, swap &ldquo;row&rdquo; and &ldquo;column&rdquo;. A Boxes move rearranges numbers inside the ponds, and no frog leaves its pond.</p>
+    <p style="margin:0">For Columns, swap &ldquo;row&rdquo; and &ldquo;column&rdquo;. A Boxes move keeps every frog in its pond, so it can set the numbers before a trade.</p>
    </details>
-   <p style="margin:0 0 6px">Each step names its pond and color, and says what the move does.</p>
-   <p style="margin:0"><strong>Best move</strong> shows a move on a shortest solution, and how many moves are left.</p>
   </div>
   <div id="hint-note6" hidden style="line-height:1.5;color:var(--mute);font-size:14.5px"></div>
  </div>
@@ -1513,7 +1514,7 @@ if(typeof document==='undefined'){ // self-test under node
     $('hint-best').textContent=D?'Suggest':'Best move';$('hint-best').disabled=D?$('suggest').disabled:!four||idle;
     $('hint-help').hidden=D;$('hint-help').disabled=idle;$('hint-help').classList.toggle('primary',!D);
     $('hint-note').hidden=!four;$('hint-note6').hidden=!big;if(big)$('hint-note6').innerHTML=bigNote();$('hint-stop').hidden=!(teachOn&&!D);$('hints').hidden=false;$('hint-btn').setAttribute('aria-expanded','true')};
-  $('hint-close').onclick=hintClose;$('see-trade').onclick=e=>{e.preventDefault();const d=$('trade-does');d.open=true;d.scrollIntoView({block:'nearest'})};$('hints').addEventListener('click',e=>{if(e.target.id==='hints')hintClose()});
+  $('hint-close').onclick=hintClose;$('hints').addEventListener('click',e=>{if(e.target.id==='hints')hintClose()});
   $('hint-best').onclick=()=>{hintClose();$('suggest').onclick()};$('hint-stop').onclick=()=>{hintClose();teachOn=false;reset();draw()};
   $('hint-help').onclick=()=>{hintClose();if(tut)tutEnd();if(busy||S.duel||isSolved(S))return;
     p6=null;teachOn=true;if(S.daily)S.daily.helped=true;stat(N===4?'help-me':'help-me-'+N);showTrain()};
