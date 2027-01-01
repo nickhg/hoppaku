@@ -140,6 +140,8 @@ Modulo relabeling there are exactly 244,477,440 trade-isolated grids, in 127 orb
   - `bmw_sudoku.py`, `bmw_identity.py`: build the squares L(p, alpha, beta) of Bryant, Maenhaut and Wanless (J. Combin. Theory Ser. A 98 (2002) 328-342) from their formula (1), test them as Sudoku grids, and compare them entry by entry with the affine grids. `python3 bmw_identity.py P`.
   - `psquared_classes.cpp`: counts the classes for p = 3 and 5 (3 and 20; those of the 2002 family are 1 and 2 of them). `./psquared_classes P`.
   - `psquared_check2.cpp`: a second, independent program for the identity with L(p, alpha, beta) and the class counts.
+  - `psquared_matrix_classes.cpp`, `psquared_matrix_classes2.cpp`: two independent programs for the matrix form of the criterion and the number of classes, p(p-1)^2/4 for p = 3, 5 and 7 (3, 20 and 63). `./psquared_matrix_classes P`.
+  - `psquared_autotopisms.cpp`, `psquared_autotopisms2.cpp`: two independent counts of the autotopism group of each class (order p^2(p-1)), a check on the proof that the number of classes is exactly p(p-1)^2/4. `./psquared_autotopisms P`.
 - `affine_ham.py`: tests on all 23,328 affine grids of profile (3,...,3) that a grid is symbol-Hamiltonian exactly when its two parallel stack forms have the same linear part and likewise its two parallel band forms (5,832 grids, one quarter), and lists the cycle types of the map T in the proof. `python3 affine_ham.py`.
 - `isolated_orbits_red_ed.txt`: the 127 orbits matched to the list that Red Ed posted on the New Sudoku Players' Forum on 6 September 2006 (labels 1a to 18f, in 18 classes). His 127 grids represent exactly these 127 orbits. Forum thread: https://forum.sudoked.com/viewtopic.php?t=4235&start=135 (http only).
 
