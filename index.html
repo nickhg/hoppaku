@@ -17,7 +17,7 @@
 <meta name="description" content="Hoppaku is a frog-and-Sudoku puzzle: swap two frogs' numbers to make every pond a single color. Daily puzzles, hints that teach a method, and challenge links.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1d222c">
 <meta name="apple-mobile-web-app-title" content="Hoppaku">
@@ -1130,7 +1130,7 @@ if(typeof document==='undefined'){ // self-test under node
   }
   console.log('self-test ok');
 }else{
-  let S,sel=null,opts=[],oi=0,tip='',tiles=[],busy=false,sound=true,actx=null,teachOn=false,p6=null,cb=(()=>{try{return localStorage.getItem('hoppaku-cb')==='1'}catch(e){return false}})(),skin=DEFAULT_SKIN,brief=false,hopMap=null,hopKind=null,lastS=null,lastG=null,anims=[];
+  let S,sel=null,opts=[],oi=0,tip='',tiles=[],busy=false,sound=true,actx=null,teachOn=false,p6=null,cb=(()=>{try{return localStorage.getItem('hoppaku-cb')==='1'}catch(e){return false}})(),skin=(()=>{try{const v=localStorage.getItem('hoppaku-look');if(v==='tiles'||v==='frogs')return v}catch(e){}return DEFAULT_SKIN})(),brief=false,hopMap=null,hopKind=null,lastS=null,lastG=null,anims=[];
   document.body.classList.toggle('frogs',skin==='frogs');
   const $=id=>document.getElementById(id),board=$('board'),links=$('links'),fx=$('fx'),banner=$('banner'),wrap=$('boardwrap');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1480,7 +1480,7 @@ if(typeof document==='undefined'){ // self-test under node
     show(m,`<span class="step">${P6.head(S,p6.tg)}</span><br>${e.text}<br><strong>${P6.act(m)}</strong>`);brief=true;draw()}
   function showTrain(){if(N!==4)return showTrain6();const h=TM.hint(S,'blend'),e=TM.explain(S,h,'blend');show(h.train.m,`<span class="step">${e.head}</span><br>${e.why?e.why+'<br>':''}<strong>${TM.act(h.train.m)}</strong>`);brief=true;draw()}
   function showTeach(){if(busy||S.duel||isSolved(S)){teachOn=false;return}showTrain()}
-  for(const x of ['tiles','frogs'])$('look-'+x).onclick=()=>{menuClose();skin=x;stat('look-'+x);document.body.classList.toggle('frogs',skin==='frogs');draw()};
+  for(const x of ['tiles','frogs'])$('look-'+x).onclick=()=>{menuClose();skin=x;try{localStorage.setItem('hoppaku-look',x)}catch(e){}stat('look-'+x);document.body.classList.toggle('frogs',skin==='frogs');draw()};
   $('back').onclick=()=>{const D=S.duel;if(busy||!D||!D.hist.length)return;
     if(D.link&&D.codes.length<=D.sent)return;
     D.fut.push(duelSave());duelLoad(D.hist.pop());D.turn--;if(D.link)D.codes.pop();reset();draw()};
