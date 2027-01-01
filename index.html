@@ -151,6 +151,22 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;white-space:now
   font-size:var(--fs,clamp(15px,5.2vw,24px));display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-width:0;
   box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.28);transition:opacity .15s,transform .15s}
 .tile.dim{opacity:.38}
+body:not(.frogs) .tile{background:transparent!important;box-shadow:none;position:relative;overflow:visible}
+body:not(.frogs) .tile.moved{animation:none}
+body:not(.frogs) .tile.sel,body:not(.frogs) .tile.in,body:not(.frogs) .tile.win{outline:0}
+body:not(.frogs) .tray{background:#1b1f2a!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.06)}
+.cap{position:absolute;inset:0;display:block;pointer-events:none}
+.cap .gsh{position:absolute;left:5%;right:5%;top:22%;bottom:-7%;border-radius:22%;background:rgba(0,0,0,.5);filter:blur(2.5px)}
+.cap .side{position:absolute;left:0;right:0;top:14%;bottom:0;border-radius:17%;background:color-mix(in srgb,var(--tc) 58%,#000)}
+.cap .face{position:absolute;left:0;right:0;top:0;bottom:11%;border-radius:17%;display:flex;align-items:center;justify-content:center;
+  color:var(--ti);background:radial-gradient(ellipse 78% 78% at 50% 50%,var(--ts) 0%,var(--ts) 22%,var(--tc) 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.14),inset 2px 0 0 rgba(255,255,255,.12),inset -2px 0 0 rgba(0,0,0,.08);
+  text-shadow:none}
+.tile.sel .face{box-shadow:0 0 0 3px #fff,inset 0 2px 0 rgba(255,255,255,.5)}
+.tile.in .face{box-shadow:0 0 0 2px rgba(255,255,255,.85),inset 0 2px 0 rgba(255,255,255,.5)}
+.tile.win .face{box-shadow:0 0 0 3px var(--gold),inset 0 2px 0 rgba(255,255,255,.5)}
+.tile.sel .cap{transform:translateY(-6%)}
+.face .mark{position:absolute;top:6%;right:6%;width:27%;height:27%;pointer-events:none}
 .tile.in{outline:2px dashed #fff;outline-offset:-3px}
 .tile.sel{outline:3px solid #fff;outline-offset:-3px;transform:scale(1.06);z-index:1}
 .tile.moved{animation:pop .35s ease-out}
@@ -1183,7 +1199,7 @@ if(typeof document==='undefined'){ // self-test under node
       if(skin==='frogs'){const [fp,fs,fm]=FROGPAL[S.c[i]],d=S.g[i];
         t.innerHTML=`<svg class="padsvg" viewBox="0 0 202 176"><use href="#pad"/></svg><svg class="frogsvg" viewBox="0 0 202 176" style="--p:${fp};--s:${fs};--m:${fm};--t:${FROGTONGUE[S.c[i]][0]};--tk:${FROGTONGUE[S.c[i]][1]}"><use class="fb" href="#frog"/>${d<=6?`<use class="fn" href="#n${d}"/>`:`<text x="101" y="132" text-anchor="middle" font-size="62" font-weight="700" style="fill:var(--m)">${d}</text>`}<path class="tongue" d="M90,68 Q100,71 110,68 Q112,58 100,54 Q88,58 90,68 Z"/>${cb?`<svg class="mark" x="150" y="2" width="44" height="44" viewBox="0 0 20 20">${MARKS[S.c[i]]}</svg>`:''}<path class="lid e0" d="${LIDS[0]}"/><path class="lid e1" d="${LIDS[1]}"/></svg>`;
         t.style.background=''}
-      else{t.textContent=S.g[i];t.style.background=`var(--c${S.c[i]})`;if(cb){t.style.position='relative';t.insertAdjacentHTML('beforeend',`<span class="mark"><svg viewBox="0 0 20 20" width="100%" height="100%">${MARKS[S.c[i]]}</svg></span>`)}}
+      else{t.style.background='';t.innerHTML=`<span class="cap" style="--tc:${FROGPAL[S.c[i]][0]};--ts:${FROGPAL[S.c[i]][1]};--ti:${FROGPAL[S.c[i]][2]}"><span class="gsh"></span><span class="side"></span><span class="face">${S.g[i]}${cb?`<span class="mark"><svg viewBox="0 0 20 20" width="100%" height="100%">${MARKS[S.c[i]]}</svg></span>`:''}</span></span>`}
       t.className='tile'+(i===sel?' sel':'')+(inC.has(i)&&i!==sel?' in':'')+(m&&!inC.has(i)&&i!==sel?' dim':'')+(moved&&moved.has(i)?' moved':'')+(win.has(i)?' win':'');
       t.setAttribute('aria-label',`${S.g[i]}, row ${row(i)+1}, column ${col(i)+1}`);
     }
@@ -1251,7 +1267,7 @@ if(typeof document==='undefined'){ // self-test under node
     // a new game on the same board: every frog jumps from where it is to its new place, in one quick scatter
     if(!hopMap&&jumps&&lastS&&S!==lastS){hopMap=diffMap(lastG,S);hopKind='scatter'}
     lastS=S;lastG={g:S.g.slice(),c:S.c.slice()};
-    if(hopMap&&skin==='frogs'){const n=hopMap.filter(([f,t])=>f!==t).length;
+    if(hopMap){const n=hopMap.filter(([f,t])=>f!==t).length;
       if(hopKind==='scatter'){hopSound(n?1:0,0,.5);hop(hopMap,450,150)}
       else if(hopKind==='step'){hopSound(n,420,.6);hop(hopMap,420,0)}
       else{hopSound(n,reduced?150:600);if(!reduced)hop(hopMap,600,0)}}
@@ -1263,9 +1279,22 @@ if(typeof document==='undefined'){ // self-test under node
     // a little squash and stretch, and a ripple on landing
     for(const [f,t] of map){if(f===t||!tiles[f]||!tiles[t])continue;
       const a=tiles[f].getBoundingClientRect(),b=tiles[t].getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top,dist=Math.hypot(dx,dy);
-      const tile=tiles[t],el=tile.querySelector('.frogsvg');if(!el)continue;
+      const tile=tiles[t],cap=tile.querySelector('.cap'),el=tile.querySelector('.frogsvg')||cap;if(!el)continue;
       const fb=el.querySelector('.fb'),fn=el.querySelector('.fn'),d=S.g[t];
-      fb.setAttribute('href','#frogj');if(fn)fn.setAttribute('href','#jn'+d);
+      if(fb){fb.setAttribute('href','#frogj');if(fn)fn.setAttribute('href','#jn'+d)}
+      if(cap){ // a tile flips through the air in an arc, its shadow staying on the board, and settles with a small bounce
+        tile.style.zIndex=3;
+        const H=Math.min(dist*.45,b.height*1.1),fr=[],sh=[],tilt=(dx>0?-1:1)*Math.min(14,dist/b.width*5);
+        for(let k=0;k<=12;k++){const q=k/12,e=(1-Math.cos(Math.PI*q))/2,lift=H*Math.sin(Math.PI*q);
+          fr.push({transform:`translate(${dx*(1-e)}px,${dy*(1-e)-lift}px) rotate(${tilt*Math.sin(2*Math.PI*q)}deg) scale(${1+.12*Math.sin(Math.PI*q)})`,offset:q});
+          sh.push({transform:`translateY(${lift}px) scale(${1-.25*Math.sin(Math.PI*q)})`,opacity:1-.55*Math.sin(Math.PI*q),offset:q})}
+        fr[12].transform='translate(0,0) rotate(0) scale(1)';
+        const delay=stagger?Math.random()*stagger:0;
+        const an=cap.animate(fr,{duration:dur||600,easing:'linear',delay,fill:'backwards'});anims.push(an);
+        const g=cap.querySelector('.gsh');if(g)anims.push(g.animate(sh,{duration:dur||600,easing:'linear',delay,fill:'backwards'}));
+        an.onfinish=an.oncancel=()=>{tile.style.zIndex='';
+          cap.animate([{transform:'translateY(0) scale(1,1)'},{transform:'translateY(5%) scale(1.05,.93)',offset:.3},{transform:'translateY(-2%) scale(.99,1.02)',offset:.65},{transform:'translateY(0) scale(1,1)'}],{duration:260,easing:'ease-out'})};
+        continue}
       tile.style.zIndex=3;
       const H=Math.min(dist*.5,b.height*1.3),frames=[];
       for(let k=0;k<=12;k++){const q=k/12,e=(1-Math.cos(Math.PI*q))/2,lift=H*Math.sin(Math.PI*q);
