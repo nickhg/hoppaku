@@ -41,5 +41,5 @@ int main(int argc,char**argv){p=atoi(argv[1]);N=p*p;
         if(b1==1&&d2==1&&b2&&d1){theirs.insert(c);tinv.insert(iv);nt++;}
     }
     bool sub=includes(ours.begin(),ours.end(),theirs.begin(),theirs.end());
-    printf("p=%d: symbol-Hamiltonian designs %ld, classes %zu (distinct cycle-type invariants %zu); BMW members %ld, classes %zu (invariants %zu); BMW classes among ours: %d\n",p,nd,ours.size(),oinv.size(),nt,theirs.size(),tinv.size(),(int)sub);
+    printf("p=%d: symbol-Hamiltonian designs %ld, classes %zu (distinct cycle-type invariants %zu); BMW members %ld, classes %zu (invariants %zu); BMW classes among ours: %s\n",p,nd,ours.size(),oinv.size(),nt,theirs.size(),tinv.size(),sub?"yes":"no");
 }
