@@ -1448,7 +1448,7 @@ if(typeof document==='undefined'){ // self-test under node
     const m=cur();if(!m||busy||!m.map.length||m.map.some(([f,t])=>f===undefined||t===undefined))return;const moved=new Set(m.map.map(([,t])=>t));hopMap=m.map;
     if(S.duel){reset();if(duelStep(m))return;draw(moved);return}
     S.hist.push({g:S.g.slice(),c:S.c.slice(),path:S.path.slice(),retrace:S.retrace});if(S.hist.length>200)S.hist.shift();S.fut=[];
-    S.moves++;recordPlayDay();soloTrade(S,m);reset();
+    S.moves++;recordPlayDay();if(!S._played){S._played=true;stat('play-'+skin)}soloTrade(S,m);reset();
     if(tut){tut.m=null;if(isSolved(S)){stat('tutorial-finish');try{localStorage.setItem('hoppaku-tut','1')}catch(e){}}}
     draw(moved);
     if(eggCheck(m)&&!isSolved(S)){stat('tongue-wave');tongueWave(reduced?0:620)}
@@ -1457,7 +1457,7 @@ if(typeof document==='undefined'){ // self-test under node
       for(let b=0;b<N;b++){const r=rectAround(cellsOf('boxes',b),o);origins.push({x:r.x+r.w/2,y:r.y+r.h/2,c:b})}
       // with frogs, wait for the last frog to land; then the banner and the wave start together
       dailyMark();
-      if(!S._solved){S._solved=true;stat('solved-'+N+'x'+N);if(S.daily)stat('daily-'+S.daily.tier+'-solved');if(S.chalBy!==undefined||S.madeBy!==undefined)stat('challenge-solved')}
+      if(!S._solved){S._solved=true;stat('solved-'+N+'x'+N);stat('solved-'+skin);if(S.daily)stat('daily-'+S.daily.tier+'-solved');if(S.chalBy!==undefined||S.madeBy!==undefined)stat('challenge-solved')}
       const go=()=>{celebrate('SOLVED!',`${S.moves} ${S.moves===1?'move':'moves'}`,origins,true);cheer([...Array(N*N).keys()],0)};
       if(skin==='frogs'&&!reduced)setTimeout(go,600);else go()}
   };
