@@ -112,4 +112,18 @@ int main(int argc,char**argv){p=atoi(argv[1]);N=p*p;string mode=argv[2];
         if(fqn&&gqn)t8++;else if(sf.size()<=2&&sg.size()<=2)two++;else three++;}
     printf("p=%d forms by square class: symbol-Hamiltonian designs %ld; Theorem 8 type %ld; other with at most two forms a side %ld; with three forms on a side %ld\n",p,t8+two+three,t8,two,three);
  }
+else if(mode=="twoclasses"){ // classes of all designs with two stack forms and two band forms (translation classes of index sets)
+    vector<int> reps;for(int m=1;m<(1<<p)-1;m++){int best=m;for(int t=0;t<p;t++){int r=0;for(int i=0;i<p;i++)if(m>>i&1)r|=1<<((i+t)%p);best=min(best,r);}if(best==m)reps.push_back(m);}
+    set<V> all,t8;map<pair<int,int>,set<V>> bykind;long n=0;
+    for(int S:reps)for(int B:reps)for(int a=0;a<p;a++)for(int b=0;b<p;b++){if(a==1&&b==0)continue;for(int c=0;c<p;c++)for(int d=0;d<p;d++){if(c==0&&d==1)continue;
+        vector<array<int,2>> f(p),g(p);for(int i=0;i<p;i++){f[i]=(S>>i&1)?array<int,2>{a,b}:array<int,2>{1,0};g[i]=(B>>i&1)?array<int,2>{c,d}:array<int,2>{0,1};}
+        if(!tham(f,g))continue;V G;bool ok;grid(f,g,G,ok);if(!ok||!gridham(G)){puts("ERROR");return 1;}
+        n++;V cl=classof(G);all.insert(cl);int ks=__builtin_popcount(S),kb=__builtin_popcount(B);ks=min(ks,p-ks);kb=min(kb,p-kb);
+        if(ks==1&&kb==1)t8.insert(cl);bykind[{min(ks,kb),max(ks,kb)}].insert(cl);}}
+    printf("p=%d two forms a side: designs %ld, classes %zu, of Theorem 8 type %zu\n",p,n,all.size(),t8.size());
+    for(auto&e:bykind)printf("   %d and %d exceptional: %zu classes\n",e.first.first,e.first.second,e.second.size());
+ }else if(mode=="example"){ // p=7: bands y, except x+5y on band 0; stacks x, except 2x+y on stacks 0,1,3
+    vector<array<int,2>> f(p,array<int,2>{1,0}),g(p,array<int,2>{0,1});g[0]={1,5};f[0]=f[1]=f[3]={2,1};
+    V G;bool ok;grid(f,g,G,ok);printf("p=7 example: valid %d, symbol-Hamiltonian on the full grid %d, by the box map %d\n",(int)ok,(int)(ok&&gridham(G)),(int)tham(f,g));
+ }
 }
