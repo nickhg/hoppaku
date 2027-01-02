@@ -60,7 +60,7 @@ footer{margin-top:40px;color:var(--mute);font-size:14px}
 
 <h2>The game</h2>
 <p>The main game is played on a 4&nbsp;&times;&nbsp;4 board: a finished Sudoku in which every number is a frog sitting on a lily pad. The board has four ponds of four frogs each, and the frogs come in four colors. The goal is simple: get every pond back to a single color.</p>
-<p>A move picks two numbers and swaps them. The catch is that the board must stay a valid Sudoku the whole time, so a swap can't just exchange two frogs: any other frogs that must hop to keep every row, column and pond correct hop too, and lazy frogs stay put. Often that is just four frogs in a rectangle; sometimes more. You also choose how the frogs travel to their new pads: along rows, along columns, or staying inside their own pond.</p>
+<p>A move swaps two numbers, in one of three ways: along a row, along a column or inside a pond. On its own, that swap would break the Sudoku. So other frogs with the same two numbers swap too, always in the same way as the first pair, and only as many as it takes to make the Sudoku valid again. On the 4&nbsp;&times;&nbsp;4 board that takes four frogs or eight.</p>
 <p>Each day there are three new 4&nbsp;&times;&nbsp;4 puzzles, the same for everyone: Easy, Medium and Hard. Each shows its <em>best</em> &mdash; the fewest moves it can be solved in.</p>
 <table>
 <tr><th>Daily tier</th><th>Best</th></tr>
